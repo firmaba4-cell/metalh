@@ -3,14 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MetalHN</title>
+  <title>MetalHN — Evidencija rada</title>
   <style>
     :root {
       --bg: #0f1115;
       --surface: #171a21;
+      --surface-2: #1e232d;
       --text: #f3f4f6;
       --muted: #9ca3af;
       --accent: #ef4444;
+      --accent-hover: #dc2626;
+      --ok: #22c55e;
+      --warn: #f59e0b;
       --border: #262b36;
     }
 
@@ -24,136 +28,960 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.5;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
 
+    .hn {
+      color: var(--accent);
+    }
+
     header {
       border-bottom: 1px solid var(--border);
       background-color: var(--surface);
-      padding: 1.25rem 1.5rem;
+      padding: 1rem 1.5rem;
     }
 
     .nav-container {
-      max-width: 1100px;
+      max-width: 1150px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
+      flex-wrap: wrap;
     }
 
     .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.75rem;
       text-decoration: none;
       color: var(--text);
-      font-size: 1.6rem;
+      font-size: 1.55rem;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
 
-    .brand .hn {
-      color: var(--accent);
-    }
-
-    .logo-placeholder {
-      display: none;
+    .nav-actions {
+      display: flex;
       align-items: center;
-    }
-
-    .logo-placeholder img {
-      height: 36px;
-      width: auto;
-      display: block;
+      gap: 0.6rem;
+      flex-wrap: wrap;
     }
 
     main {
       flex: 1;
-      max-width: 1100px;
+      max-width: 1150px;
       width: 100%;
       margin: 0 auto;
-      padding: 4rem 1.5rem;
+      padding: 2rem 1.5rem 3rem;
     }
 
-    .hero {
+    .card {
       background-color: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 3rem 2rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
     }
 
-    .hero h1 {
-      font-size: clamp(2rem, 5vw, 3.25rem);
-      font-weight: 800;
-      line-height: 1.15;
+    .card-sm {
+      max-width: 440px;
+      margin: 2rem auto;
+    }
+
+    h1, h2, h3 {
+      font-weight: 700;
+    }
+
+    h1 {
+      font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+      margin-bottom: 0.4rem;
+    }
+
+    h2 {
+      font-size: 1.25rem;
       margin-bottom: 1rem;
     }
 
-    .hero h1 .hn {
-      color: var(--accent);
-    }
-
-    .hero p {
+    .muted {
       color: var(--muted);
-      font-size: 1.1rem;
-      max-width: 650px;
-      margin-bottom: 2rem;
+      font-size: 0.92rem;
     }
 
-    .btn {
-      display: inline-block;
-      background-color: var(--accent);
-      color: #ffffff;
-      text-decoration: none;
+    .row {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: var(--muted);
       font-weight: 600;
-      padding: 0.8rem 1.4rem;
-      border-radius: 8px;
-      transition: opacity 0.2s ease;
     }
 
-    .btn:hover {
-      opacity: 0.9;
+    input, select {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.65rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 0.68rem 1.1rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    button:hover {
+      opacity: 0.92;
+    }
+
+    .btn-red {
+      background-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-red:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-ok {
+      background-color: var(--ok);
+      color: #08130c;
+    }
+
+    .btn-warn {
+      background-color: var(--warn);
+      color: #171003;
+    }
+
+    .btn-ghost {
+      background-color: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-sm {
+      padding: 0.4rem 0.7rem;
+      font-size: 0.82rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-box {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 0.7rem 0.8rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background-color: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .b-rad { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
+    .b-go  { background: rgba(59, 130, 246, 0.18); color: #60a5fa; }
+    .b-bol { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+
+    .msg {
+      margin-top: 0.75rem;
+      padding: 0.65rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .hidden {
+      display: none !important;
     }
 
     footer {
       border-top: 1px solid var(--border);
-      padding: 1.5rem;
+      padding: 1.2rem 1.5rem;
       text-align: center;
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
   </style>
 </head>
 <body>
   <header>
     <div class="nav-container">
-      <a href="#" class="brand">
-        <span class="logo-placeholder" id="logo-slot"></span>
-        <span>Metal<span class="hn">HN</span></span>
-      </a>
+      <a href="#" class="brand" onclick="goHome()">Metal<span class="hn">HN</span></a>
+      <div class="nav-actions" id="navActions">
+        <button class="btn-ghost btn-sm" onclick="showView('workerLogin')">Prijava radnika (ID)</button>
+        <button class="btn-red btn-sm" onclick="showView('adminLogin')">Admin</button>
+      </div>
     </div>
   </header>
 
   <main>
-    <section class="hero">
-      <h1>Dobrodošli na Metal<span class="hn">HN</span></h1>
-      <p>
-        Početna verzija stranice je spremna za objavu na Vercel. Pošalji logo kad budeš spreman i uklopit ćemo ga direktno u zaglavlje.
-      </p>
-      <a href="#kontakt" class="btn">Kontakt</a>
+    <!-- 1. PRIJAVA RADNIKA (SAMO ID) -->
+    <section id="view-workerLogin" class="card card-sm">
+      <h1>Metal<span class="hn">HN</span></h1>
+      <p class="muted" style="margin-bottom: 1.2rem;">Unesi svoj ID radnika za prijavu (bez lozinke). Primjer: <strong>ID 1</strong> — Stjepan Tomašević.</p>
+      <form onsubmit="loginWorker(event)">
+        <div class="field" style="margin-bottom: 0.9rem;">
+          <label for="workerIdInput">ID radnika</label>
+          <input type="number" id="workerIdInput" min="1" placeholder="npr. 1" required />
+        </div>
+        <button type="submit" class="btn-red" style="width: 100%;">Log in</button>
+      </form>
+      <div id="workerLoginMsg" class="msg hidden"></div>
+    </section>
+
+    <!-- 2. PRIJAVA ADMINA -->
+    <section id="view-adminLogin" class="card card-sm hidden">
+      <h2>Admin <span class="hn">prijava</span></h2>
+      <p class="muted" style="margin-bottom: 1rem;">Unesi admin šifru za upravljanje satima, godišnjim i bolovanjem.</p>
+      <form onsubmit="loginAdmin(event)">
+        <div class="field" style="margin-bottom: 0.9rem;">
+          <label for="adminPassInput">Admin šifra</label>
+          <input type="password" id="adminPassInput" placeholder="Unesi šifru" required />
+        </div>
+        <button type="submit" class="btn-red" style="width: 100%;">Prijavi se kao Admin</button>
+      </form>
+      <div id="adminLoginMsg" class="msg hidden"></div>
+    </section>
+
+    <!-- 3. EKRAN RADNIKA -->
+    <section id="view-workerPanel" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
+          <div>
+            <h1 id="wGreeting">Radnik</h1>
+            <p class="muted" id="wSubtitle"></p>
+          </div>
+          <button class="btn-ghost btn-sm" onclick="logout()">Odjavi se</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat-box">
+            <div class="stat-label">Ukupno odrađenih sati</div>
+            <div class="stat-val" id="wTotalHours">0 h</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Dani godišnjeg odmora</div>
+            <div class="stat-val" id="wGoDays">0 d</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Dani bolovanja</div>
+            <div class="stat-val" id="wBolDays">0 d</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <button class="btn-ok" onclick="workerPunch('IN')">Prijavi dolazak</button>
+          <button class="btn-red" onclick="workerPunch('OUT')">Prijavi odlazak</button>
+          <button class="btn-ghost" onclick="workerMarkSpecial('GO')">Godišnji odmor (danas)</button>
+          <button class="btn-warn" onclick="workerMarkSpecial('BOL')">Bolovanje (danas)</button>
+        </div>
+        <div id="wActionMsg" class="msg hidden"></div>
+      </div>
+
+      <div class="card">
+        <h2>Moje prijave i sati</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Datum</th>
+                <th>Status</th>
+                <th>Dolazak</th>
+                <th>Odlazak</th>
+                <th>Sati</th>
+                <th>Bolovanje %</th>
+              </tr>
+            </thead>
+            <tbody id="wLogsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ADMIN PANEL -->
+    <section id="view-adminPanel" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
+          <div>
+            <h1>Admin panel — Metal<span class="hn">HN</span></h1>
+            <p class="muted">Pregled svih sati, godišnjih odmora i procenta isplate bolovanja.</p>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button class="btn-ghost btn-sm" onclick="exportCSV()">Izvezi CSV</button>
+            <button class="btn-ghost btn-sm" onclick="logout()">Odjavi se</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat-box">
+            <div class="stat-label">Broj radnika</div>
+            <div class="stat-val" id="admWorkersCount">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Ukupno sati (svi radnici)</div>
+            <div class="stat-val" id="admTotalHours">0 h</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Ukupno dana godišnjeg</div>
+            <div class="stat-val" id="admTotalGo">0 d</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Ukupno dana bolovanja</div>
+            <div class="stat-val" id="admTotalBol">0 d</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UPRAVLJANJE RADNICIMA: GODIŠNJI ODmor I DODAVANJE RADNIKA -->
+      <div class="card">
+        <h2>Radnici — Godišnji odmor i dodavanje radnika</h2>
+        <form class="row" style="margin-bottom: 1.2rem;" onsubmit="addWorker(event)">
+          <div class="field">
+            <label for="newWorkerId">ID radnika</label>
+            <input type="number" id="newWorkerId" min="1" placeholder="npr. 2" required />
+          </div>
+          <div class="field" style="flex: 2;">
+            <label for="newWorkerName">Ime i prezime</label>
+            <input type="text" id="newWorkerName" placeholder="npr. Marko Marković" required />
+          </div>
+          <button type="submit" class="btn-red">+ Dodaj radnika</button>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Ime i prezime</th>
+                <th>Ukupno sati</th>
+                <th>Iskorišteni godišnji (dani)</th>
+                <th>Dodaj dane godišnjeg</th>
+                <th>Dani bolovanja</th>
+              </tr>
+            </thead>
+            <tbody id="admWorkersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- UNOS / UREĐIVANJE SATA I BOLOVANJA -->
+      <div class="card">
+        <h2>Dodaj ili uredi zapis (Sati / Godišnji / Bolovanje)</h2>
+        <form class="row" onsubmit="adminSaveLog(event)">
+          <div class="field">
+            <label for="admLogWorker">Radnik</label>
+            <select id="admLogWorker" required></select>
+          </div>
+          <div class="field">
+            <label for="admLogDate">Datum</label>
+            <input type="date" id="admLogDate" required />
+          </div>
+          <div class="field">
+            <label for="admLogType">Vrsta</label>
+            <select id="admLogType" onchange="toggleBolInput()">
+              <option value="RAD">Radni sati</option>
+              <option value="GO">Godišnji odmor</option>
+              <option value="BOL">Bolovanje</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="admLogHours">Sati</label>
+            <input type="number" step="0.5" min="0" id="admLogHours" value="8" />
+          </div>
+          <div class="field" id="admBolField" style="display:none;">
+            <label for="admBolPercent">Procenat isplate bolovanja (%)</label>
+            <select id="admBolPercent" onchange="toggleCustomBol()">
+              <option value="70">70%</option>
+              <option value="80" selected>80%</option>
+              <option value="100">100%</option>
+              <option value="custom">Drugi procenat...</option>
+            </select>
+            <input type="number" id="admBolCustom" min="0" max="100" placeholder="Unesi %" style="margin-top:0.35rem; display:none;" />
+          </div>
+          <button type="submit" class="btn-ok">Sačuvaj</button>
+        </form>
+        <div id="admSaveMsg" class="msg hidden"></div>
+      </div>
+
+      <!-- SVI ZABILJEŽENI SATEVI I PRIJAVE -->
+      <div class="card">
+        <h2>Sve prijave i sati radnika</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Datum</th>
+                <th>ID</th>
+                <th>Radnik</th>
+                <th>Vrsta</th>
+                <th>Dolazak</th>
+                <th>Odlazak</th>
+                <th>Sati</th>
+                <th>Bolovanje %</th>
+                <th>Akcija</th>
+              </tr>
+            </thead>
+            <tbody id="admLogsBody"></tbody>
+          </table>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer id="kontakt">
-    <p>&copy; <span id="year"></span> Metal<span style="color:#ef4444;font-weight:700;">HN</span>. Sva prava zadržana.</p>
+  <footer>
+    <p>&copy; <span id="year"></span> Metal<span class="hn" style="font-weight:700;">HN</span>. Evidencija radnog vremena.</p>
   </footer>
 
   <script>
+    const ADMIN_PASS = "admin123"; // Po želji promijeni admin šifru ovdje
+    const STORAGE_KEY = "metalhn_data_v1";
+
+    const defaultData = {
+      workers: [
+        { id: 1, name: "Stjepan Tomašević", vacationDays: 0 }
+      ],
+      logs: []
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
+          return structuredClone(defaultData);
+        }
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.workers) || !Array.isArray(parsed.logs)) {
+          return structuredClone(defaultData);
+        }
+        return parsed;
+      } catch {
+        return structuredClone(defaultData);
+      }
+    }
+
+    function saveData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    let state = loadData();
+    let currentRole = null; // 'worker' | 'admin'
+    let currentWorkerId = null;
+
     document.getElementById("year").textContent = new Date().getFullYear();
+    document.getElementById("admLogDate").value = todayISO();
+
+    function todayISO() {
+      const d = new Date();
+      const off = d.getTimezoneOffset();
+      return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10);
+    }
+
+    function nowTime() {
+      return new Date().toTimeString().slice(0, 5);
+    }
+
+    function goHome() {
+      if (currentRole === "admin") showView("adminPanel");
+      else if (currentRole === "worker") showView("workerPanel");
+      else showView("workerLogin");
+    }
+
+    function showView(viewId) {
+      ["view-workerLogin", "view-adminLogin", "view-workerPanel", "view-adminPanel"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== viewId);
+      });
+    }
+
+    function updateHeaderNav() {
+      const nav = document.getElementById("navActions");
+      if (currentRole === "worker") {
+        const w = state.workers.find(x => x.id === currentWorkerId);
+        nav.innerHTML = `
+          <span class="muted">ID ${w.id} • <strong>${escapeHtml(w.name)}</strong></span>
+          <button class="btn-ghost btn-sm" onclick="logout()">Odjava</button>
+        `;
+      } else if (currentRole === "admin") {
+        nav.innerHTML = `
+          <span class="muted">Prijavljen: <strong>Admin</strong></span>
+          <button class="btn-ghost btn-sm" onclick="logout()">Odjava</button>
+        `;
+      } else {
+        nav.innerHTML = `
+          <button class="btn-ghost btn-sm" onclick="showView('workerLogin')">Prijava radnika (ID)</button>
+          <button class="btn-red btn-sm" onclick="showView('adminLogin')">Admin</button>
+        `;
+      }
+    }
+
+    function logout() {
+      currentRole = null;
+      currentWorkerId = null;
+      updateHeaderNav();
+      showView("workerLogin");
+    }
+
+    function loginWorker(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById("workerIdInput").value);
+      const msg = document.getElementById("workerLoginMsg");
+      const worker = state.workers.find(w => w.id === id);
+
+      if (!worker) {
+        msg.textContent = `Radnik sa ID ${id} nije pronađen.`;
+        msg.classList.remove("hidden");
+        return;
+      }
+
+      msg.classList.add("hidden");
+      currentRole = "worker";
+      currentWorkerId = worker.id;
+      updateHeaderNav();
+      renderWorkerPanel();
+      showView("workerPanel");
+    }
+
+    function loginAdmin(e) {
+      e.preventDefault();
+      const pass = document.getElementById("adminPassInput").value;
+      const msg = document.getElementById("adminLoginMsg");
+
+      if (pass !== ADMIN_PASS) {
+        msg.textContent = "Pogrešna admin šifra.";
+        msg.classList.remove("hidden");
+        return;
+      }
+
+      document.getElementById("adminPassInput").value = "";
+      msg.classList.add("hidden");
+      currentRole = "admin";
+      currentWorkerId = null;
+      updateHeaderNav();
+      renderAdminPanel();
+      showView("adminPanel");
+    }
+
+    function calcHoursBetween(startHHMM, endHHMM) {
+      if (!startHHMM || !endHHMM) return 0;
+      const [sh, sm] = startHHMM.split(":").map(Number);
+      const [eh, em] = endHHMM.split(":").map(Number);
+      const diff = (eh * 60 + em) - (sh * 60 + sm);
+      return diff > 0 ? Math.round((diff / 60) * 100) / 100 : 0;
+    }
+
+    function showTempMsg(elId, text) {
+      const el = document.getElementById(elId);
+      el.textContent = text;
+      el.classList.remove("hidden");
+    }
+
+    function workerPunch(type) {
+      const date = todayISO();
+      const time = nowTime();
+      let log = state.logs.find(l => l.workerId === currentWorkerId && l.date === date && l.type === "RAD");
+
+      if (type === "IN") {
+        if (!log) {
+          log = {
+            id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+            workerId: currentWorkerId,
+            date,
+            type: "RAD",
+            checkIn: time,
+            checkOut: "",
+            hours: 0,
+            bolPercent: null
+          };
+          state.logs.unshift(log);
+        } else {
+          log.checkIn = time;
+          if (log.checkOut) log.hours = calcHoursBetween(log.checkIn, log.checkOut);
+        }
+        saveData(state);
+        showTempMsg("wActionMsg", `Zabilježen dolazak u ${time} (${date}).`);
+      } else {
+        if (!log) {
+          log = {
+            id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+            workerId: currentWorkerId,
+            date,
+            type: "RAD",
+            checkIn: "",
+            checkOut: time,
+            hours: 0,
+            bolPercent: null
+          };
+          state.logs.unshift(log);
+        } else {
+          log.checkOut = time;
+          if (log.checkIn) log.hours = calcHoursBetween(log.checkIn, log.checkOut);
+        }
+        saveData(state);
+        showTempMsg("wActionMsg", `Zabilježen odlazak u ${time} (${date}). Ukupno sati: ${log.hours} h.`);
+      }
+
+      renderWorkerPanel();
+    }
+
+    function workerMarkSpecial(type) {
+      const date = todayISO();
+      const exists = state.logs.find(l => l.workerId === currentWorkerId && l.date === date && l.type === type);
+      if (exists) {
+        showTempMsg("wActionMsg", `Za ${date} već imaš zabilježen ovaj status.`);
+        return;
+      }
+
+      state.logs.unshift({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+        workerId: currentWorkerId,
+        date,
+        type,
+        checkIn: "",
+        checkOut: "",
+        hours: 0,
+        bolPercent: type === "BOL" ? 80 : null
+      });
+
+      if (type === "GO") {
+        const w = state.workers.find(x => x.id === currentWorkerId);
+        w.vacationDays = (Number(w.vacationDays) || 0) + 1;
+      }
+
+      saveData(state);
+      showTempMsg(
+        "wActionMsg",
+        type === "GO"
+          ? `Zabilježen godišnji odmor za ${date}.`
+          : `Zabilježeno bolovanje za ${date} (po defaultu 80% — admin može mijenjati procenat).`
+      );
+      renderWorkerPanel();
+    }
+
+    function renderWorkerPanel() {
+      const w = state.workers.find(x => x.id === currentWorkerId);
+      const myLogs = state.logs.filter(l => l.workerId === currentWorkerId);
+
+      document.getElementById("wGreeting").textContent = `${w.name}`;
+      document.getElementById("wSubtitle").textContent = `ID radnika: ${w.id}`;
+
+      const totalHours = myLogs.reduce((sum, l) => sum + (Number(l.hours) || 0), 0);
+      const bolDays = myLogs.filter(l => l.type === "BOL").length;
+      const goDays = Math.max(Number(w.vacationDays) || 0, myLogs.filter(l => l.type === "GO").length);
+
+      document.getElementById("wTotalHours").textContent = `${round1(totalHours)} h`;
+      document.getElementById("wGoDays").textContent = `${goDays} d`;
+      document.getElementById("wBolDays").textContent = `${bolDays} d`;
+
+      const tbody = document.getElementById("wLogsBody");
+      if (!myLogs.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="muted">Još nema zabilježenih prijava.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = myLogs.map(l => `
+        <tr>
+          <td>${escapeHtml(l.date)}</td>
+          <td>${badgeHtml(l.type)}</td>
+          <td>${l.checkIn || "-"}</td>
+          <td>${l.checkOut || "-"}</td>
+          <td><strong>${l.type === "RAD" ? (Number(l.hours) || 0) + " h" : "-"}</strong></td>
+          <td>${l.type === "BOL" ? (l.bolPercent ?? 80) + "%" : "-"}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAdminPanel() {
+      const totalHours = state.logs.reduce((sum, l) => sum + (Number(l.hours) || 0), 0);
+      const totalBol = state.logs.filter(l => l.type === "BOL").length;
+      const totalGo = state.workers.reduce((sum, w) => sum + (Number(w.vacationDays) || 0), 0);
+
+      document.getElementById("admWorkersCount").textContent = state.workers.length;
+      document.getElementById("admTotalHours").textContent = `${round1(totalHours)} h`;
+      document.getElementById("admTotalGo").textContent = `${totalGo} d`;
+      document.getElementById("admTotalBol").textContent = `${totalBol} d`;
+
+      // Popuni select za radnike u formi
+      const sel = document.getElementById("admLogWorker");
+      sel.innerHTML = state.workers
+        .map(w => `<option value="${w.id}">ID ${w.id} — ${escapeHtml(w.name)}</option>`)
+        .join("");
+
+      // Tabela radnika (godišnji odmor + sati + bolovanje)
+      const wBody = document.getElementById("admWorkersBody");
+      wBody.innerHTML = state.workers.map(w => {
+        const wLogs = state.logs.filter(l => l.workerId === w.id);
+        const wHours = wLogs.reduce((s, x) => s + (Number(x.hours) || 0), 0);
+        const wBol = wLogs.filter(x => x.type === "BOL").length;
+        const goVal = Number(w.vacationDays) || 0;
+
+        return `
+          <tr>
+            <td><strong>#${w.id}</strong></td>
+            <td>${escapeHtml(w.name)}</td>
+            <td><strong>${round1(wHours)} h</strong></td>
+            <td><strong>${goVal} d</strong></td>
+            <td>
+              <div style="display:flex; gap:0.35rem; align-items:center;">
+                <input type="number" step="0.5" min="0.5" value="1" id="addGo_${w.id}" style="width:72px; padding:0.35rem 0.5rem;" />
+                <button class="btn-ok btn-sm" onclick="addVacationDays(${w.id})">+ Dodaj</button>
+              </div>
+            </td>
+            <td>${wBol} d</td>
+          </tr>
+        `;
+      }).join("");
+
+      // Tabela svih zapisa
+      const lBody = document.getElementById("admLogsBody");
+      if (!state.logs.length) {
+        lBody.innerHTML = `<tr><td colspan="9" class="muted">Nema zabilježenih podataka.</td></tr>`;
+        return;
+      }
+
+      lBody.innerHTML = state.logs.map(l => {
+        const w = state.workers.find(x => x.id === l.workerId);
+        const wName = w ? w.name : `Radnik #${l.workerId}`;
+
+        const bolControl = l.type === "BOL"
+          ? `<select onchange="updateBolPercent('${l.id}', this.value)" style="width:auto; padding:0.3rem 0.45rem;">
+               ${[50, 60, 70, 75, 80, 90, 100].map(p =>
+                 `<option value="${p}" ${(l.bolPercent ?? 80) == p ? "selected" : ""}>${p}%</option>`
+               ).join("")}
+             </select>`
+          : "-";
+
+        return `
+          <tr>
+            <td>${escapeHtml(l.date)}</td>
+            <td>#${l.workerId}</td>
+            <td>${escapeHtml(wName)}</td>
+            <td>${badgeHtml(l.type)}</td>
+            <td>${l.checkIn || "-"}</td>
+            <td>${l.checkOut || "-"}</td>
+            <td><strong>${Number(l.hours) || 0} h</strong></td>
+            <td>${bolControl}</td>
+            <td>
+              <button class="btn-ghost btn-sm" onclick="deleteLog('${l.id}')">Obriši</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function addWorker(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById("newWorkerId").value);
+      const name = document.getElementById("newWorkerName").value.trim();
+      if (!id || !name) return;
+
+      if (state.workers.some(w => w.id === id)) {
+        alert(`ID ${id} već postoji!`);
+        return;
+      }
+
+      state.workers.push({ id, name, vacationDays: 0 });
+      state.workers.sort((a, b) => a.id - b.id);
+      saveData(state);
+      document.getElementById("newWorkerId").value = "";
+      document.getElementById("newWorkerName").value = "";
+      renderAdminPanel();
+    }
+
+    function addVacationDays(workerId) {
+      const input = document.getElementById(`addGo_${workerId}`);
+      const addVal = Number(input.value);
+      if (!addVal || addVal <= 0) return;
+
+      const w = state.workers.find(x => x.id === workerId);
+      w.vacationDays = round1((Number(w.vacationDays) || 0) + addVal);
+      saveData(state);
+      renderAdminPanel();
+    }
+
+    function toggleBolInput() {
+      const type = document.getElementById("admLogType").value;
+      document.getElementById("admBolField").style.display = type === "BOL" ? "flex" : "none";
+    }
+
+    function toggleCustomBol() {
+      const sel = document.getElementById("admBolPercent").value;
+      document.getElementById("admBolCustom").style.display = sel === "custom" ? "block" : "none";
+    }
+
+    function adminSaveLog(e) {
+      e.preventDefault();
+      const workerId = Number(document.getElementById("admLogWorker").value);
+      const date = document.getElementById("admLogDate").value;
+      const type = document.getElementById("admLogType").value;
+      const hours = Number(document.getElementById("admLogHours").value) || 0;
+
+      let bolPercent = null;
+      if (type === "BOL") {
+        const sel = document.getElementById("admBolPercent").value;
+        if (sel === "custom") {
+          bolPercent = Math.min(100, Math.max(0, Number(document.getElementById("admBolCustom").value) || 80));
+        } else {
+          bolPercent = Number(sel);
+        }
+      }
+
+      state.logs.unshift({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+        workerId,
+        date,
+        type,
+        checkIn: "",
+        checkOut: "",
+        hours: type === "RAD" ? hours : 0,
+        bolPercent
+      });
+
+      if (type === "GO") {
+        const w = state.workers.find(x => x.id === workerId);
+        if (w) w.vacationDays = round1((Number(w.vacationDays) || 0) + 1);
+      }
+
+      saveData(state);
+      showTempMsg("admSaveMsg", "Zapis uspješno sačuvan.");
+      renderAdminPanel();
+    }
+
+    function updateBolPercent(logId, newPercent) {
+      const log = state.logs.find(x => x.id === logId);
+      if (!log) return;
+      log.bolPercent = Number(newPercent);
+      saveData(state);
+      renderAdminPanel();
+    }
+
+    function deleteLog(logId) {
+      state.logs = state.logs.filter(x => x.id !== logId);
+      saveData(state);
+      renderAdminPanel();
+    }
+
+    function exportCSV() {
+      const rows = [["Datum", "ID", "Radnik", "Vrsta", "Dolazak", "Odlazak", "Sati", "Bolovanje_%"]];
+      state.logs.forEach(l => {
+        const w = state.workers.find(x => x.id === l.workerId);
+        rows.push([
+          l.date,
+          l.workerId,
+          w ? w.name : "",
+          l.type,
+          l.checkIn || "",
+          l.checkOut || "",
+          l.hours || 0,
+          l.type === "BOL" ? (l.bolPercent ?? 80) : ""
+        ]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replaceAll('"', '""')}"`).join(";")).join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `metalhn-evidencija-${todayISO()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function badgeHtml(type) {
+      if (type === "GO") return `<span class="badge b-go">Godišnji</span>`;
+      if (type === "BOL") return `<span class="badge b-bol">Bolovanje</span>`;
+      return `<span class="badge b-rad">Rad</span>`;
+    }
+
+    function round1(n) {
+      return Math.round(Number(n) * 10) / 10;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
   </script>
 </body>
 </html>
