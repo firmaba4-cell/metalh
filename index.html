@@ -90,6 +90,39 @@
       margin: 1.5rem auto;
     }
 
+    .splash-card {
+      max-width: 460px;
+      margin: 2.5rem auto;
+      text-align: center;
+      padding: 2.4rem 1.75rem;
+    }
+
+    .tool-x-btn {
+      width: 128px;
+      height: 128px;
+      border-radius: 26px;
+      background-color: var(--surface-2);
+      border: 2px solid var(--border);
+      color: var(--text);
+      margin: 0 auto 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .tool-x-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      border-color: var(--accent);
+      box-shadow: 0 12px 28px rgba(239, 68, 68, 0.18);
+    }
+
+    .tool-x-btn svg {
+      width: 72px;
+      height: 72px;
+    }
+
     h1, h2, h3 {
       font-weight: 700;
     }
@@ -100,7 +133,7 @@
     }
 
     h2 {
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       margin-bottom: 1rem;
     }
 
@@ -262,6 +295,7 @@
     .b-rad { background: rgba(34, 197, 94, 0.16); color: #4ade80; }
     .b-go  { background: rgba(59, 130, 246, 0.18); color: #60a5fa; }
     .b-bol { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .b-adm { background: rgba(239, 68, 68, 0.18); color: #f87171; }
 
     .msg {
       margin-top: 0.75rem;
@@ -297,9 +331,38 @@
   </header>
 
   <main>
-    <!-- 1. PRIJAVA RADNIKA (ID -> IME -> ULAZ -> IZLAZ -> RELOAD) -->
-    <section id="view-workerLogin" class="card card-sm">
+    <!-- 0. POČETNI EKRAN: IKONICA UKRŠTENIH ALATA (KLJUČ + ČEKIĆ U X) -->
+    <section id="view-splash" class="card splash-card">
+      <button
+        type="button"
+        class="tool-x-btn"
+        aria-label="Otvori prijavu radnika"
+        title="Klikni za prijavu radnika"
+        onclick="showView('workerLogin')"
+      >
+        <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Dijagonala 1 (odozgo lijevo prema dolje desno): Čekić -->
+          <path d="M22 58L49 31" stroke="#f3f4f6" stroke-width="4.2" />
+          <path d="M44 18L61 35L55 41L48 34L40 42L34 36Z" fill="#ef4444" stroke="#ef4444" stroke-width="2.5" />
+          <!-- Dijagonala 2 (odozgo desno prema dolje lijevo): Ključ / šarafciger -->
+          <path d="M58 58L32 32" stroke="#f3f4f6" stroke-width="4.2" />
+          <path d="M21 27C17.5 23.5 18 17.5 22 14.5L27.5 20L32 15.5L26.5 10C30.5 7.5 36.5 8.5 39.5 12.5C41.8 15.5 41.5 19.5 39.2 22.2L29.2 32.2C26.5 34.5 22.5 34.8 19.5 32.5L24 28Z" fill="#171a21" stroke="#f3f4f6" stroke-width="2.6" />
+        </svg>
+      </button>
+
       <h1>Metal<span class="hn">HN</span></h1>
+      <p class="muted" style="margin-bottom: 1.35rem;">Klikni na ikonicu ukrštenog alata za ulazak u prijavu radnika.</p>
+      <button type="button" class="btn-red" style="width:100%;" onclick="showView('workerLogin')">
+        Prijava radnika
+      </button>
+    </section>
+
+    <!-- 1. PRIJAVA RADNIKA (ID -> IME -> ULAZ -> IZLAZ -> RELOAD) -->
+    <section id="view-workerLogin" class="card card-sm hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
+        <h1>Metal<span class="hn">HN</span></h1>
+        <button type="button" class="btn-ghost btn-sm" onclick="showView('splash')">Nazad na ikonu</button>
+      </div>
       <p class="muted" style="margin-bottom: 1.2rem;">Unesi ID radnika (npr. <strong>1</strong> — Stjepan Tomašević), provjeri podatke i potvrdi prijavu.</p>
 
       <form onsubmit="submitWorkerEntry(event)">
@@ -341,7 +404,7 @@
       <div id="workerStatusNote" class="msg hidden"></div>
     </section>
 
-    <!-- 2. ADMIN PRIJAVA (NERMIN / 989) -->
+    <!-- 2. ADMIN PRIJAVA -->
     <section id="view-adminLogin" class="card card-sm hidden">
       <h2>Admin <span class="hn">prijava</span></h2>
       <p class="muted" style="margin-bottom: 1rem;">Unesi ime admina i šifru za upravljanje satima, godišnjim i bolovanjem.</p>
@@ -369,7 +432,7 @@
         <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
           <div>
             <h1>Admin panel — <span id="adminActiveName">Nermin</span></h1>
-            <p class="muted">Upravljanje satima radnika, godišnjim odmorima i procentom isplate bolovanja.</p>
+            <p class="muted">Upravljanje satima radnika, godišnjim odmorima, procentom bolovanja i admin računima.</p>
           </div>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
             <button class="btn-ghost btn-sm" onclick="exportCSV()">Izvezi CSV</button>
@@ -394,6 +457,36 @@
             <div class="stat-label">Ukupno dana bolovanja</div>
             <div class="stat-val" id="admTotalBol">0 d</div>
           </div>
+        </div>
+      </div>
+
+      <!-- UPRAVLJANJE ADMINIMA (DODAVANJE NOVIH ADMINA) -->
+      <div class="card">
+        <h2>Administratori — Dodaj novog admina</h2>
+        <form class="row" style="margin-bottom: 1.1rem;" onsubmit="addAdminAccount(event)">
+          <div class="field" style="margin-bottom:0;">
+            <label for="newAdminName">Ime novog admina</label>
+            <input type="text" id="newAdminName" placeholder="npr. Adnan" required />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="newAdminPass">Šifra admina</label>
+            <input type="text" id="newAdminPass" placeholder="npr. 1234" required />
+          </div>
+          <button type="submit" class="btn-red">+ Dodaj admina</button>
+        </form>
+        <div id="admAccountMsg" class="msg hidden" style="margin-bottom:1rem;"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Admin ime</th>
+                <th>Uloga</th>
+                <th>Akcija</th>
+              </tr>
+            </thead>
+            <tbody id="admAccountsBody"></tbody>
+          </table>
         </div>
       </div>
 
@@ -498,12 +591,13 @@
   </footer>
 
   <script>
-    const ADMIN_USER = "nermin";
-    const ADMIN_PASS = "989";
-    const STORAGE_KEY = "metalhn_data_v2";
+    const STORAGE_KEY = "metalhn_data_v3";
     const FLASH_KEY = "metalhn_flash_msg";
 
     const defaultData = {
+      admins: [
+        { name: "Nermin", pass: "989", primary: true }
+      ],
       workers: [
         { id: 1, name: "Stjepan Tomašević", vacationDays: 0 }
       ],
@@ -518,9 +612,11 @@
           return structuredClone(defaultData);
         }
         const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed.workers) || !Array.isArray(parsed.logs)) {
-          return structuredClone(defaultData);
+        if (!Array.isArray(parsed.admins) || !parsed.admins.length) {
+          parsed.admins = structuredClone(defaultData.admins);
         }
+        if (!Array.isArray(parsed.workers)) parsed.workers = structuredClone(defaultData.workers);
+        if (!Array.isArray(parsed.logs)) parsed.logs = [];
         return parsed;
       } catch {
         return structuredClone(defaultData);
@@ -532,7 +628,7 @@
     }
 
     let state = loadData();
-    let isAdminLoggedIn = false;
+    let activeAdminName = null;
 
     document.getElementById("year").textContent = new Date().getFullYear();
     document.getElementById("admLogDate").value = todayDateISO();
@@ -560,6 +656,7 @@
       const flash = sessionStorage.getItem(FLASH_KEY);
       if (flash) {
         sessionStorage.removeItem(FLASH_KEY);
+        showView("workerLogin");
         const box = document.getElementById("workerStatusNote");
         box.textContent = flash;
         box.classList.remove("hidden");
@@ -624,18 +721,17 @@
         `Zabilježena prijava za ${worker.name} (ID ${worker.id}) — ulaz: ${formatDtDisplay(inVal)}${outVal ? ", izlaz: " + formatDtDisplay(outVal) : ""}.`
       );
 
-      // Ponovno učitavanje stranice za prijavljivanje
       window.location.reload();
     }
 
     function goHome() {
-      if (isAdminLoggedIn) showView("adminPanel");
-      else showView("workerLogin");
+      if (activeAdminName) showView("adminPanel");
+      else showView("splash");
     }
 
     function showView(viewId) {
       if (viewId === "workerLogin") setDefaultEntryTimes();
-      ["view-workerLogin", "view-adminLogin", "view-adminPanel"].forEach(id => {
+      ["view-splash", "view-workerLogin", "view-adminLogin", "view-adminPanel"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== viewId);
       });
     }
@@ -646,7 +742,11 @@
       const passInput = document.getElementById("adminPassInput").value.trim();
       const msg = document.getElementById("adminLoginMsg");
 
-      if (nameInput !== ADMIN_USER || passInput !== ADMIN_PASS) {
+      const found = state.admins.find(
+        a => a.name.toLowerCase() === nameInput && String(a.pass) === passInput
+      );
+
+      if (!found) {
         msg.textContent = "Pogrešno ime admina ili šifra.";
         msg.classList.remove("hidden");
         return;
@@ -654,10 +754,10 @@
 
       msg.classList.add("hidden");
       document.getElementById("adminPassInput").value = "";
-      isAdminLoggedIn = true;
-      document.getElementById("adminActiveName").textContent = "Nermin";
+      activeAdminName = found.name;
+      document.getElementById("adminActiveName").textContent = found.name;
       document.getElementById("navActions").innerHTML = `
-        <span class="muted">Admin: <strong>Nermin</strong></span>
+        <span class="muted">Admin: <strong>${escapeHtml(found.name)}</strong></span>
         <button class="btn-ghost btn-sm" onclick="logoutAdmin()">Odjavi se</button>
       `;
       renderAdminPanel();
@@ -665,12 +765,43 @@
     }
 
     function logoutAdmin() {
-      isAdminLoggedIn = false;
+      activeAdminName = null;
       document.getElementById("navActions").innerHTML = `
         <button class="btn-ghost btn-sm" onclick="showView('workerLogin')">Prijava radnika</button>
         <button class="btn-red btn-sm" onclick="showView('adminLogin')">Admin</button>
       `;
-      showView("workerLogin");
+      showView("splash");
+    }
+
+    function addAdminAccount(e) {
+      e.preventDefault();
+      const name = document.getElementById("newAdminName").value.trim();
+      const pass = document.getElementById("newAdminPass").value.trim();
+      const msg = document.getElementById("admAccountMsg");
+
+      if (!name || !pass) return;
+
+      if (state.admins.some(a => a.name.toLowerCase() === name.toLowerCase())) {
+        msg.textContent = `Admin "${name}" već postoji.`;
+        msg.classList.remove("hidden");
+        return;
+      }
+
+      state.admins.push({ name, pass, primary: false });
+      saveData(state);
+      document.getElementById("newAdminName").value = "";
+      document.getElementById("newAdminPass").value = "";
+      msg.textContent = `Dodan novi admin: ${name}.`;
+      msg.classList.remove("hidden");
+      renderAdminPanel();
+    }
+
+    function removeAdminAccount(name) {
+      const target = state.admins.find(a => a.name === name);
+      if (!target || target.primary) return;
+      state.admins = state.admins.filter(a => a.name !== name);
+      saveData(state);
+      renderAdminPanel();
     }
 
     function renderAdminPanel() {
@@ -682,6 +813,21 @@
       document.getElementById("admTotalHours").textContent = `${round1(totalHours)} h`;
       document.getElementById("admTotalGo").textContent = `${totalGo} d`;
       document.getElementById("admTotalBol").textContent = `${totalBol} d`;
+
+      // Tabela admina
+      const accBody = document.getElementById("admAccountsBody");
+      accBody.innerHTML = state.admins.map(a => `
+        <tr>
+          <td><strong>${escapeHtml(a.name)}</strong></td>
+          <td>${a.primary ? `<span class="badge b-adm">Glavni admin</span>` : `<span class="badge b-rad">Admin</span>`}</td>
+          <td>
+            ${a.primary
+              ? `<span class="muted">Zaštićeno</span>`
+              : `<button class="btn-ghost btn-sm" onclick="removeAdminAccount('${escapeHtml(a.name)}')">Ukloni</button>`
+            }
+          </td>
+        </tr>
+      `).join("");
 
       const sel = document.getElementById("admLogWorker");
       sel.innerHTML = state.workers
