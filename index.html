@@ -1,161 +1,159 @@
-!DOCTYPE html
-html lang=bs
-head
-  meta charset=UTF-8 
-  meta name=viewport content=width=device-width, initial-scale=1.0 
-  titleMetalHNtitle
-  style
-    root {
-      --bg #0f1115;
-      --surface #171a21;
-      --text #f3f4f6;
-      --muted #9ca3af;
-      --accent #ef4444;  Crvena za HN 
-      --border #262b36;
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MetalHN</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #ef4444;
+      --border: #262b36;
     }
 
-     {
-      box-sizing border-box;
-      margin 0;
-      padding 0;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     body {
-      font-family system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif;
-      background-color var(--bg);
-      color var(--text);
-      line-height 1.6;
-      min-height 100vh;
-      display flex;
-      flex-direction column;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
     header {
-      border-bottom 1px solid var(--border);
-      background-color var(--surface);
-      padding 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background-color: var(--surface);
+      padding: 1.25rem 1.5rem;
     }
 
     .nav-container {
-      max-width 1100px;
-      margin 0 auto;
-      display flex;
-      align-items center;
-      justify-content space-between;
-      gap 1rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
     }
 
     .brand {
-      display inline-flex;
-      align-items center;
-      gap 0.75rem;
-      text-decoration none;
-      color var(--text);
-      font-size 1.6rem;
-      font-weight 800;
-      letter-spacing -0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
     }
 
     .brand .hn {
-      color var(--accent);
+      color: var(--accent);
     }
 
-     Ovdje će kasnije doći logo 
     .logo-placeholder {
-      display none;  Promijeni u inline-flex kada ubaciš logo 
-      align-items center;
+      display: none;
+      align-items: center;
     }
 
     .logo-placeholder img {
-      height 36px;
-      width auto;
-      display block;
+      height: 36px;
+      width: auto;
+      display: block;
     }
 
     main {
-      flex 1;
-      max-width 1100px;
-      width 100%;
-      margin 0 auto;
-      padding 4rem 1.5rem;
+      flex: 1;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 4rem 1.5rem;
     }
 
     .hero {
-      background-color var(--surface);
-      border 1px solid var(--border);
-      border-radius 14px;
-      padding 3rem 2rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 3rem 2rem;
     }
 
     .hero h1 {
-      font-size clamp(2rem, 5vw, 3.25rem);
-      font-weight 800;
-      line-height 1.15;
-      margin-bottom 1rem;
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 1rem;
     }
 
     .hero h1 .hn {
-      color var(--accent);
+      color: var(--accent);
     }
 
     .hero p {
-      color var(--muted);
-      font-size 1.1rem;
-      max-width 650px;
-      margin-bottom 2rem;
+      color: var(--muted);
+      font-size: 1.1rem;
+      max-width: 650px;
+      margin-bottom: 2rem;
     }
 
     .btn {
-      display inline-block;
-      background-color var(--accent);
-      color #ffffff;
-      text-decoration none;
-      font-weight 600;
-      padding 0.8rem 1.4rem;
-      border-radius 8px;
-      transition opacity 0.2s ease;
+      display: inline-block;
+      background-color: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 0.8rem 1.4rem;
+      border-radius: 8px;
+      transition: opacity 0.2s ease;
     }
 
-    .btnhover {
-      opacity 0.9;
+    .btn:hover {
+      opacity: 0.9;
     }
 
     footer {
-      border-top 1px solid var(--border);
-      padding 1.5rem;
-      text-align center;
-      color var(--muted);
-      font-size 0.9rem;
+      border-top: 1px solid var(--border);
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
     }
-  style
-head
-body
-  header
-    div class=nav-container
-      a href=# class=brand
-        !-- Kasnije ovdje ubacujemo logo fajl, npr. img src=logo.png alt=MetalHN logo --
-        span class=logo-placeholder id=logo-slotspan
-        spanMetalspan class=hnHNspanspan
-      a
-    div
-  header
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="#" class="brand">
+        <span class="logo-placeholder" id="logo-slot"></span>
+        <span>Metal<span class="hn">HN</span></span>
+      </a>
+    </div>
+  </header>
 
-  main
-    section class=hero
-      h1Dobrodošli na Metalspan class=hnHNspanh1
-      p
+  <main>
+    <section class="hero">
+      <h1>Dobrodošli na Metal<span class="hn">HN</span></h1>
+      <p>
         Početna verzija stranice je spremna za objavu na Vercel. Pošalji logo kad budeš spreman i uklopit ćemo ga direktno u zaglavlje.
-      p
-      a href=#kontakt class=btnKontakta
-    section
-  main
+      </p>
+      <a href="#kontakt" class="btn">Kontakt</a>
+    </section>
+  </main>
 
-  footer id=kontakt
-    p&copy; span id=yearspan Metalspan style=color#ef4444;font-weight700;HNspan. Sva prava zadržana.p
-  footer
+  <footer id="kontakt">
+    <p>&copy; <span id="year"></span> Metal<span style="color:#ef4444;font-weight:700;">HN</span>. Sva prava zadržana.</p>
+  </footer>
 
-  script
-    document.getElementById(year).textContent = new Date().getFullYear();
-  script
-body
-html
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
