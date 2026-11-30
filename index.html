@@ -138,16 +138,22 @@
       <h2 style="margin-bottom:14px;">Prijava radnika</h2>
       <form id="workerForm">
         <div class="field">
-          <label>ID radnika</label>
-          <input type="number" id="wId" min="1" placeholder="Unesi ID radnika" required />
+          <label>ID radnika (probaj 1)</label>
+          <input type="number" id="wId" min="1" placeholder="1" required />
         </div>
         <div class="field">
           <label>Ime i prezime</label>
           <input type="text" id="wName" readonly placeholder="Prikaže se automatski" />
         </div>
-        <div class="field">
-          <label>Sati (kod odjave ili direktnog unosa)</label>
-          <input type="number" step="0.5" min="0" id="wHours" placeholder="npr. 8" />
+        <div class="row2">
+          <div class="field">
+            <label>Datum i vrijeme ulaska</label>
+            <input type="datetime-local" id="wIn" required />
+          </div>
+          <div class="field">
+            <label>Datum i vrijeme izlaska</label>
+            <input type="datetime-local" id="wOut" />
+          </div>
         </div>
         <button type="submit" id="punchBtn" class="btn-green" style="width:100%; padding:13px;">Login</button>
       </form>
@@ -159,11 +165,11 @@
       <h2 style="margin-bottom:14px;">Admin prijava</h2>
       <form id="adminLoginForm">
         <div class="field">
-          <label>Ime admina</label>
+          <label>Ime admina (nermin)</label>
           <input type="text" id="aUser" required />
         </div>
         <div class="field">
-          <label>Šifra</label>
+          <label>Šifra (989)</label>
           <input type="password" id="aPass" required />
         </div>
         <button type="submit" class="btn-red" style="width:100%; padding:12px;">Prijavi</button>
@@ -268,11 +274,11 @@
         </div>
 
         <div class="box">
-          <h3 style="margin-bottom:10px;">Zapisi odabranog radnika</h3>
+          <h3 style="margin-bottom:10px;">Zapisi odabranog radnika (datum i vrijeme ulaza i izlaza)</h3>
           <div style="overflow-x:auto;">
             <table>
               <thead>
-                <tr><th>Datum</th><th>Vrsta</th><th>Status</th><th>Sati</th><th>% Satnice</th><th>Zarada</th></tr>
+                <tr><th>Datum</th><th>Vrsta</th><th>Ulaz (datum i vrijeme)</th><th>Izlaz (datum i vrijeme)</th><th>Sati</th><th>% Satnice</th><th>Zarada</th></tr>
               </thead>
               <tbody id="detailWorkerLogsBody"></tbody>
             </table>
@@ -307,7 +313,7 @@
           <div style="overflow-x:auto;">
             <table>
               <thead>
-                <tr><th>Datum</th><th>Radnik</th><th>Vrsta</th><th>Status</th><th>Sati</th><th>%</th><th>Zarada</th></tr>
+                <tr><th>Datum</th><th>Radnik</th><th>Vrsta</th><th>Ulaz (datum i vrijeme)</th><th>Izlaz (datum i vrijeme)</th><th>Sati</th><th>%</th><th>Zarada</th></tr>
               </thead>
               <tbody id="logsTable"></tbody>
             </table>
@@ -338,16 +344,16 @@
       if (memStore) return memStore;
       const fallback = {
         admins: [{ name: "nermin", pass: "989" }],
-        workers: [],
+        workers: [{ id: 1, name: "Stjepan Tomašević", rate: 8.5, meal: 10, trans: 4 }],
         logs: []
       };
       try {
-        const raw = window.localStorage.getItem("metalhn_simple_v4");
+        const raw = window.localStorage.getItem("metalhn_simple_v3");
         memStore = raw ? JSON.parse(raw) : fallback;
       } catch (e) {
         memStore = fallback;
       }
-      if (!Array.isArray(memStore.workers)) memStore.workers = [];
+      if (!Array.isArray(memStore.workers) || !memStore.workers.length) memStore.workers = fallback.workers;
       if (!Array.isArray(memStore.logs)) memStore.logs = [];
       if (!Array.isArray(memStore.admins) || !memStore.admins.length) memStore.admins = fallback.admins;
       return memStore;
@@ -355,4 +361,400 @@
 
     function writeStore() {
       try {
-        window.localStorage.setItem("metalhn_simple_v4", JSON.stringify(memStore));
+        window.localStorage.setItem("metalhn_simple_v3", JSON.stringify(memStore));
+      } catch (e) {}
+    }
+
+    const db = readStore();
+    selectedDetailWorkerId = db.workers[0].id;
+
+    function todayDate() {
+      const d = new Date();
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().slice(0, 10);
+    }
+
+    function nowInput() {
+      const d = new Date();
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().slice(0, 16);
+    }
+
+    function fmtDateAndTime(dtLocal) {
+      if (!dtLocal) return "-";
+      const clean = String(dtLocal).trim().replace("T", " ");
+      const parts = clean.split(" ");
+      if (parts.length === 2 && parts[0].includes("-")) {
+        const [y, m, d] = parts[0].split("-");
+        return `${d}.${m}.${y}. ${parts[1].slice(0, 5)}`;
+      }
+      return clean;
+    }
+
+    function calcDiffHours(startDt, endDt) {
+      if (!startDt || !endDt) return 0;
+      const t1 = new Date(startDt).getTime();
+      const t2 = new Date(endDt).getTime();
+      if (Number.isNaN(t1) || Number.isNaN(t2) || t2 <= t1) return 0;
+      return Math.round(((t2 - t1) / 3600000) * 100) / 100;
+    }
+
+    document.getElementById("logDate").value = todayDate();
+
+    function openSection(id) {
+      ["sec-home", "sec-worker", "sec-admin-login", "sec-admin-panel"].forEach(s => {
+        const el = document.getElementById(s);
+        if (el) el.classList.toggle("hide", s !== id);
+      });
+      if (id === "sec-worker") prepareWorkerForm();
+      if (id === "sec-admin-panel") renderAllAdmin();
+    }
+
+    function switchAdminTab(tabId) {
+      document.querySelectorAll(".admin-tab").forEach(t => t.classList.toggle("hide", t.id !== tabId));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === tabId));
+      renderAllAdmin();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchAdminTab(btn.getAttribute("data-tab")));
+    });
+
+    function prepareWorkerForm() {
+      const idVal = Number(document.getElementById("wId").value);
+      const w = db.workers.find(x => x.id === idVal);
+      document.getElementById("wName").value = w ? w.name : (idVal ? "Nepoznat ID" : "");
+      const open = db.logs.find(l => l.workerId === idVal && l.open);
+      const btn = document.getElementById("punchBtn");
+      if (open) {
+        document.getElementById("wIn").value = open.rawIn || nowInput();
+        document.getElementById("wOut").value = nowInput();
+        btn.textContent = "Sign Out";
+        btn.className = "btn-red";
+      } else {
+        document.getElementById("wIn").value = nowInput();
+        document.getElementById("wOut").value = "";
+        btn.textContent = "Login";
+        btn.className = "btn-green";
+      }
+    }
+
+    document.getElementById("wId").addEventListener("input", prepareWorkerForm);
+
+    document.getElementById("workerForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const idVal = Number(document.getElementById("wId").value);
+      const w = db.workers.find(x => x.id === idVal);
+      const msg = document.getElementById("wMsg");
+      msg.classList.remove("hide");
+      if (!w) {
+        msg.textContent = "Radnik s tim ID-om ne postoji.";
+        return;
+      }
+
+      const inVal = document.getElementById("wIn").value || nowInput();
+      const outVal = document.getElementById("wOut").value;
+      const open = db.logs.find(l => l.workerId === w.id && l.open);
+
+      if (open) {
+        const finalIn = inVal || open.rawIn || nowInput();
+        const finalOut = outVal || nowInput();
+        const diff = calcDiffHours(finalIn, finalOut);
+        if (diff <= 0) {
+          msg.textContent = "Datum i vrijeme izlaska moraju biti poslije ulaska.";
+          return;
+        }
+        open.rawIn = finalIn;
+        open.rawOut = finalOut;
+        open.date = finalIn.slice(0, 10);
+        open.inText = fmtDateAndTime(finalIn);
+        open.outText = fmtDateAndTime(finalOut);
+        open.hours = diff;
+        open.pct = 100;
+        open.open = false;
+        writeStore();
+        msg.textContent = `Odjavljen ${w.name} — Ulaz: ${open.inText} | Izlaz: ${open.outText} (${diff} h).`;
+      } else {
+        if (outVal) {
+          const diff = calcDiffHours(inVal, outVal);
+          if (diff <= 0) {
+            msg.textContent = "Datum i vrijeme izlaska moraju biti poslije ulaska.";
+            return;
+          }
+          db.logs.unshift({
+            id: String(Date.now()),
+            workerId: w.id,
+            workerName: w.name,
+            date: inVal.slice(0, 10),
+            type: "RAD",
+            rawIn: inVal,
+            rawOut: outVal,
+            inText: fmtDateAndTime(inVal),
+            outText: fmtDateAndTime(outVal),
+            hours: diff,
+            pct: 100,
+            open: false
+          });
+          writeStore();
+          msg.textContent = `Zabilježeno za ${w.name} — Ulaz: ${fmtDateAndTime(inVal)} | Izlaz: ${fmtDateAndTime(outVal)} (${diff} h).`;
+        } else {
+          db.logs.unshift({
+            id: String(Date.now()),
+            workerId: w.id,
+            workerName: w.name,
+            date: inVal.slice(0, 10),
+            type: "RAD",
+            rawIn: inVal,
+            rawOut: "",
+            inText: fmtDateAndTime(inVal),
+            outText: "Još nije odjavljen",
+            hours: 0,
+            pct: 100,
+            open: true
+          });
+          writeStore();
+          msg.textContent = `Prijavljen ${w.name} — Ulaz: ${fmtDateAndTime(inVal)}.`;
+        }
+      }
+
+      prepareWorkerForm();
+      if (!document.getElementById("sec-admin-panel").classList.contains("hide")) {
+        renderAllAdmin();
+      }
+    });
+
+    document.getElementById("adminLoginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const u = document.getElementById("aUser").value.trim().toLowerCase();
+      const p = document.getElementById("aPass").value.trim();
+      const ok = db.admins.some(a => a.name.toLowerCase() === u && String(a.pass) === p);
+      const msg = document.getElementById("aMsg");
+      if (!ok) {
+        msg.textContent = "Pogrešno ime ili šifra.";
+        msg.classList.remove("hide");
+        return;
+      }
+      msg.classList.add("hide");
+      openSection("sec-admin-panel");
+    });
+
+    function calcLogPay(l, w) {
+      const rate = w ? Number(w.rate || 0) : 0;
+      const hrs = Number(l.hours || 0);
+      const pct = Number(l.pct ?? 100) / 100;
+      return hrs * rate * pct;
+    }
+
+    function calcWorkerSummary(w, monthFilter) {
+      const logs = db.logs.filter(l => l.workerId === w.id && (!monthFilter || String(l.date || "").startsWith(monthFilter)));
+      const radH = logs.filter(l => l.type === "RAD").reduce((s, l) => s + (Number(l.hours) || 0), 0);
+      const bolH = logs.filter(l => l.type === "BOL").reduce((s, l) => s + (Number(l.hours) || 0), 0);
+      const goH = logs.filter(l => l.type === "GO").reduce((s, l) => s + (Number(l.hours) || 0), 0);
+      const allH = radH + bolH + goH;
+      const basePay = logs.reduce((s, l) => s + calcLogPay(l, w), 0);
+      const workDays = new Set(logs.filter(l => l.type === "RAD" && (Number(l.hours) > 0 || l.open)).map(l => l.date || "dan")).size;
+      const allowances = workDays * (Number(w.meal || 0) + Number(w.trans || 0));
+      return {
+        logs,
+        radH: Math.round(radH * 100) / 100,
+        bolH: Math.round(bolH * 100) / 100,
+        goH: Math.round(goH * 100) / 100,
+        allH: Math.round(allH * 100) / 100,
+        workDays,
+        basePay: Math.round(basePay * 100) / 100,
+        allowances: Math.round(allowances * 100) / 100,
+        totalPay: Math.round((basePay + allowances) * 100) / 100
+      };
+    }
+
+    function renderAllAdmin() {
+      const totalAllHours = db.logs.reduce((s, l) => s + (Number(l.hours) || 0), 0);
+      const totalAllPay = db.workers.reduce((s, w) => s + calcWorkerSummary(w, "").totalPay, 0);
+
+      document.getElementById("globalKpis").innerHTML = `
+        <div class="kpi"><div class="kpi-lbl">Broj radnika</div><div class="kpi-val">${db.workers.length}</div></div>
+        <div class="kpi"><div class="kpi-lbl">Ukupno sati (svi)</div><div class="kpi-val">${Math.round(totalAllHours * 100) / 100} h</div></div>
+        <div class="kpi"><div class="kpi-lbl">Ukupno zapisa</div><div class="kpi-val">${db.logs.length}</div></div>
+        <div class="kpi"><div class="kpi-lbl">Ukupno za isplatu</div><div class="kpi-val" style="color:#4ade80;">${totalAllPay.toFixed(2)} KM</div></div>
+      `;
+
+      const opts = db.workers.map(w => `<option value="${w.id}">#${w.id} — ${w.name}</option>`).join("");
+      document.getElementById("logWorker").innerHTML = opts;
+
+      const detSel = document.getElementById("detailWorkerSelect");
+      detSel.innerHTML = opts;
+      if (!db.workers.some(w => w.id === selectedDetailWorkerId)) {
+        selectedDetailWorkerId = db.workers[0].id;
+      }
+      detSel.value = String(selectedDetailWorkerId);
+
+      document.getElementById("workersOverviewBody").innerHTML = db.workers.map(w => {
+        const sum = calcWorkerSummary(w, "");
+        return `
+          <tr>
+            <td><strong>#${w.id}</strong></td>
+            <td><strong>${w.name}</strong></td>
+            <td>${Number(w.rate).toFixed(2)} KM</td>
+            <td>${Number(w.meal).toFixed(2)} KM</td>
+            <td>${Number(w.trans).toFixed(2)} KM</td>
+            <td><strong>${sum.allH} h</strong></td>
+            <td><button type="button" class="btn-green btn-sm" data-open-worker="${w.id}">Otvori</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      document.querySelectorAll("[data-open-worker]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedDetailWorkerId = Number(btn.getAttribute("data-open-worker"));
+          switchAdminTab("tab-worker-detail");
+        });
+      });
+
+      renderWorkerDetail();
+
+      const tbody = document.getElementById("logsTable");
+      if (!db.logs.length) {
+        tbody.innerHTML = `<tr><td colspan="8" style="color:#9ca3af;">Nema zapisa.</td></tr>`;
+      } else {
+        tbody.innerHTML = db.logs.map(l => {
+          const w = db.workers.find(x => x.id === l.workerId);
+          return `<tr>
+            <td>${l.date || "-"}</td>
+            <td>${l.workerName || (w ? w.name : "#" + l.workerId)}</td>
+            <td><span class="pill">${l.type}</span></td>
+            <td>${l.inText || "-"}</td>
+            <td>${l.outText || "-"}</td>
+            <td><strong>${l.hours || 0} h</strong></td>
+            <td>${l.pct ?? 100}%</td>
+            <td><strong>${calcLogPay(l, w).toFixed(2)} KM</strong></td>
+          </tr>`;
+        }).join("");
+      }
+    }
+
+    function renderWorkerDetail() {
+      const w = db.workers.find(x => x.id === selectedDetailWorkerId) || db.workers[0];
+      if (!w) return;
+      const monthVal = document.getElementById("detailMonthFilter").value;
+      const sum = calcWorkerSummary(w, monthVal);
+
+      document.getElementById("editRateInput").value = w.rate;
+      document.getElementById("editMealInput").value = w.meal;
+      document.getElementById("editTransInput").value = w.trans;
+
+      document.getElementById("detailWorkerKpis").innerHTML = `
+        <div class="kpi"><div class="kpi-lbl">Ukupno sati</div><div class="kpi-val">${sum.allH} h</div><div style="font-size:12px;color:#9ca3af;">Rad: ${sum.radH}h • Bol: ${sum.bolH}h • GO: ${sum.goH}h</div></div>
+        <div class="kpi"><div class="kpi-lbl">Radni dani</div><div class="kpi-val">${sum.workDays} d</div></div>
+        <div class="kpi"><div class="kpi-lbl">Topli obrok + Prevoz</div><div class="kpi-val">${sum.allowances.toFixed(2)} KM</div></div>
+        <div class="kpi"><div class="kpi-lbl">Zarada (${monthVal || "ukupno"})</div><div class="kpi-val" style="color:#4ade80;">${sum.totalPay.toFixed(2)} KM</div></div>
+      `;
+
+      const dBody = document.getElementById("detailWorkerLogsBody");
+      if (!sum.logs.length) {
+        dBody.innerHTML = `<tr><td colspan="7" style="color:#9ca3af;">Nema zapisa za ovog radnika u odabranom periodu.</td></tr>`;
+      } else {
+        dBody.innerHTML = sum.logs.map(l => `
+          <tr>
+            <td>${l.date || "-"}</td>
+            <td><span class="pill">${l.type}</span></td>
+            <td>${l.inText || "-"}</td>
+            <td>${l.outText || "-"}</td>
+            <td><strong>${l.hours || 0} h</strong></td>
+            <td>${l.pct ?? 100}%</td>
+            <td><strong>${calcLogPay(l, w).toFixed(2)} KM</strong></td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    document.getElementById("detailWorkerSelect").addEventListener("change", function () {
+      selectedDetailWorkerId = Number(this.value);
+      document.getElementById("detailSavedMsg").classList.add("hide");
+      renderWorkerDetail();
+    });
+
+    document.getElementById("detailMonthFilter").addEventListener("change", renderWorkerDetail);
+
+    document.getElementById("saveWorkerRatesBtn").addEventListener("click", function () {
+      const w = db.workers.find(x => x.id === selectedDetailWorkerId);
+      if (!w) return;
+      w.rate = Math.max(0, Number(document.getElementById("editRateInput").value) || 0);
+      w.meal = Math.max(0, Number(document.getElementById("editMealInput").value) || 0);
+      w.trans = Math.max(0, Number(document.getElementById("editTransInput").value) || 0);
+      writeStore();
+      const msg = document.getElementById("detailSavedMsg");
+      msg.textContent = `Sačuvano za ${w.name}: satnica ${w.rate.toFixed(2)} KM, topli obrok ${w.meal.toFixed(2)} KM, prevoz ${w.trans.toFixed(2)} KM.`;
+      msg.classList.remove("hide");
+      renderAllAdmin();
+    });
+
+    document.getElementById("addWorkerForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const id = Number(document.getElementById("nwId").value);
+      const name = document.getElementById("nwName").value.trim();
+      const rate = Number(document.getElementById("nwRate").value) || 0;
+      const meal = Number(document.getElementById("nwMeal").value) || 0;
+      const trans = Number(document.getElementById("nwTrans").value) || 0;
+      if (!id || !name || db.workers.some(w => w.id === id)) return;
+      db.workers.push({ id, name, rate, meal, trans });
+      selectedDetailWorkerId = id;
+      writeStore();
+      this.reset();
+      document.getElementById("nwRate").value = "8";
+      document.getElementById("nwMeal").value = "10";
+      document.getElementById("nwTrans").value = "4";
+      renderAllAdmin();
+    });
+
+    document.getElementById("logType").addEventListener("change", function () {
+      document.getElementById("logPct").value = this.value === "BOL" ? "80" : "100";
+    });
+
+    document.getElementById("addLogForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const wId = Number(document.getElementById("logWorker").value);
+      const w = db.workers.find(x => x.id === wId);
+      const date = document.getElementById("logDate").value || todayDate();
+      const type = document.getElementById("logType").value;
+      const hours = Number(document.getElementById("logHours").value) || 0;
+      const pct = Number(document.getElementById("logPct").value) || 100;
+      db.logs.unshift({
+        id: String(Date.now()),
+        workerId: wId,
+        workerName: w ? w.name : "Radnik #" + wId,
+        date,
+        type,
+        inText: "-",
+        outText: "-",
+        hours,
+        pct,
+        open: false
+      });
+      writeStore();
+      const msg = document.getElementById("logSavedMsg");
+      msg.textContent = "Zapis sačuvan.";
+      msg.classList.remove("hide");
+      renderAllAdmin();
+    });
+
+    document.getElementById("addAdminForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const name = document.getElementById("naName").value.trim();
+      const pass = document.getElementById("naPass").value.trim();
+      if (!name || !pass) return;
+      db.admins.push({ name, pass });
+      writeStore();
+      this.reset();
+      const msg = document.getElementById("adminAddedMsg");
+      msg.textContent = `Admin "${name}" je dodan.`;
+      msg.classList.remove("hide");
+    });
+
+    document.getElementById("goHomeBtn").addEventListener("click", () => openSection("sec-home"));
+    document.getElementById("goWorkerBtn").addEventListener("click", () => openSection("sec-worker"));
+    document.getElementById("homeWorkerBtn").addEventListener("click", () => openSection("sec-worker"));
+    document.getElementById("goAdminBtn").addEventListener("click", () => openSection("sec-admin-login"));
+    document.getElementById("logoutBtn").addEventListener("click", () => openSection("sec-home"));
+  </script>
+</body>
+</html>
