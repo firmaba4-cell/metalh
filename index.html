@@ -3,1045 +3,402 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MetalHN — Evidencija radnog vremena</title>
+  <title>MetalHN</title>
   <style>
-    :root {
-      --bg: #0f1115;
-      --surface: #171a21;
-      --surface-2: #1e232d;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #ef4444;
-      --accent-hover: #dc2626;
-      --ok: #22c55e;
-      --ok-hover: #16a34a;
-      --border: #262b36;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f1115;
+      color: #f3f4f6;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      padding: 20px;
     }
-
-    .hn { color: var(--accent); }
-
-    header {
-      border-bottom: 1px solid var(--border);
-      background-color: var(--surface);
-      padding: 1rem 1.5rem;
-    }
-
-    .nav-container {
-      max-width: 1200px;
+    .wrap {
+      max-width: 900px;
       margin: 0 auto;
+    }
+    .top {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      text-decoration: none;
-      color: var(--text);
-      font-size: 1.55rem;
-      font-weight: 800;
-      background: none;
-      border: none;
-      padding: 0;
-      cursor: pointer;
-    }
-
-    .nav-actions {
-      display: flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 10px;
       flex-wrap: wrap;
+      background: #171a21;
+      border: 1px solid #262b36;
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 18px;
     }
-
-    main {
-      flex: 1;
-      max-width: 1200px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 2rem 1.5rem 3rem;
+    .brand { font-size: 22px; font-weight: 800; }
+    .brand span { color: #ef4444; }
+    .box {
+      background: #171a21;
+      border: 1px solid #262b36;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
     }
-
-    .card {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.5rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .card-sm {
-      max-width: 560px;
-      margin: 1.5rem auto;
-    }
-
-    .splash-card {
-      max-width: 460px;
-      margin: 2.5rem auto;
-      text-align: center;
-      padding: 2.4rem 1.75rem;
-    }
-
-    .tool-x-btn {
-      width: 124px;
-      height: 124px;
-      border-radius: 26px;
-      background-color: var(--surface-2);
-      border: 2px solid var(--border);
-      color: var(--text);
-      margin: 0 auto 1.25rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .tool-x-btn:hover {
-      border-color: var(--accent);
-    }
-
-    .tool-x-btn svg {
-      width: 70px;
-      height: 70px;
-    }
-
-    h1, h2 { font-weight: 700; }
-    h1 { font-size: clamp(1.5rem, 3vw, 2rem); margin-bottom: 0.35rem; }
-    h2 { font-size: 1.2rem; margin-bottom: 1rem; }
-
-    .muted { color: var(--muted); font-size: 0.9rem; }
-
-    .row {
-      display: flex;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      align-items: end;
-    }
-
-    .two-col-row {
+    .row2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 0.75rem;
-      margin-bottom: 0.9rem;
+      gap: 12px;
     }
-
-    @media (max-width: 560px) {
-      .two-col-row { grid-template-columns: 1fr; }
+    @media (max-width: 600px) {
+      .row2 { grid-template-columns: 1fr; }
     }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-      flex: 1;
-      min-width: 130px;
-      margin-bottom: 0.9rem;
-    }
-
-    .two-col-row .field { margin-bottom: 0; }
-
-    label {
-      font-size: 0.84rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 13px; color: #9ca3af; margin-bottom: 5px; font-weight: 600; }
     input, select {
-      background-color: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.68rem 0.8rem;
-      border-radius: 8px;
-      font-size: 0.95rem;
       width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #2b3140;
+      background: #1e232d;
+      color: #f3f4f6;
+      font-size: 15px;
     }
-
-    input[readonly] {
-      background-color: #13161c;
-      font-weight: 700;
-    }
-
+    input[readonly] { background: #12151b; color: #d1d5db; }
     button {
+      padding: 10px 16px;
+      border-radius: 8px;
       border: none;
-      border-radius: 8px;
-      padding: 0.72rem 1.15rem;
-      font-size: 0.95rem;
       font-weight: 700;
+      font-size: 14px;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
     }
-
-    .btn-red { background-color: var(--accent); color: #fff; }
-    .btn-red:hover { background-color: var(--accent-hover); }
-    .btn-ok { background-color: var(--ok); color: #07160c; }
-    .btn-ok:hover { background-color: var(--ok-hover); }
-    .btn-ghost { background-color: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-sm { padding: 0.42rem 0.72rem; font-size: 0.82rem; }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 0.9rem;
-      margin-bottom: 1.2rem;
-    }
-
-    .stat-box {
-      background-color: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1rem;
-    }
-
-    .stat-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.25rem; }
-    .stat-val { font-size: 1.35rem; font-weight: 800; }
-
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td {
-      padding: 0.65rem 0.75rem;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-    th { background-color: var(--surface-2); color: var(--muted); font-size: 0.77rem; }
-    tr:last-child td { border-bottom: none; }
-
-    .msg {
-      margin-top: 0.85rem;
-      padding: 0.75rem 0.95rem;
+    .btn-red { background: #ef4444; color: #fff; }
+    .btn-green { background: #22c55e; color: #06130a; }
+    .btn-dark { background: #262b36; color: #f3f4f6; }
+    .notice {
+      margin-top: 12px;
+      padding: 10px 12px;
       border-radius: 8px;
-      font-size: 0.9rem;
-      background-color: var(--surface-2);
-      border: 1px solid var(--border);
+      background: #1e232d;
+      border: 1px solid #333b4d;
+      font-size: 14px;
     }
-
-    .inline-num { width: 82px; padding: 0.35rem 0.45rem; font-size: 0.85rem; }
-    .hidden { display: none; }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 1.2rem 1.5rem;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid #262b36; text-align: left; }
+    th { color: #9ca3af; font-size: 12px; }
+    .hide { display: none; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="nav-container">
-      <button type="button" class="brand" id="brandHomeBtn">Metal<span class="hn">HN</span></button>
-      <div class="nav-actions" id="navActions">
-        <button type="button" class="btn-ghost btn-sm" id="navWorkerBtn">Prijava radnika</button>
-        <button type="button" class="btn-red btn-sm" id="navAdminBtn">Admin</button>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">Metal<span>HN</span></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-dark" id="goHomeBtn">Početna</button>
+        <button type="button" class="btn-green" id="goWorkerBtn">Prijava radnika</button>
+        <button type="button" class="btn-red" id="goAdminBtn">Admin</button>
       </div>
     </div>
-  </header>
 
-  <main>
-    <!-- 0. POČETNI EKRAN -->
-    <section id="view-splash" class="card splash-card">
-      <button type="button" class="tool-x-btn" id="splashIconBtn" aria-label="Prijava radnika">
-        <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 58L49 31" stroke="#f3f4f6" stroke-width="4.2" />
-          <path d="M44 18L61 35L55 41L48 34L40 42L34 36Z" fill="#ef4444" stroke="#ef4444" stroke-width="2.5" />
-          <path d="M58 58L32 32" stroke="#f3f4f6" stroke-width="4.2" />
-          <path d="M21 27C17.5 23.5 18 17.5 22 14.5L27.5 20L32 15.5L26.5 10C30.5 7.5 36.5 8.5 39.5 12.5C41.8 15.5 41.5 19.5 39.2 22.2L29.2 32.2C26.5 34.5 22.5 34.8 19.5 32.5L24 28Z" fill="#171a21" stroke="#f3f4f6" stroke-width="2.6" />
-        </svg>
-      </button>
+    <!-- POČETNA -->
+    <div id="sec-home" class="box" style="text-align:center; padding:40px 20px;">
+      <h1 style="margin-bottom:10px;">Evidencija rada</h1>
+      <p style="color:#9ca3af; margin-bottom:20px;">Odaberi opciju za prijavu radnika ili ulaz u admin panel.</p>
+      <button type="button" class="btn-green" id="homeWorkerBtn" style="padding:14px 24px; font-size:16px;">Prijava radnika</button>
+    </div>
 
-      <h1>Metal<span class="hn">HN</span></h1>
-      <p class="muted" style="margin-bottom: 1.35rem;">Klikni na dugme ispod za prijavu radnika.</p>
-      <button type="button" class="btn-red" id="splashWorkerBtn" style="width:100%;">Prijava radnika</button>
-    </section>
-
-    <!-- 1. PRIJAVA RADNIKA -->
-    <section id="view-workerLogin" class="card card-sm hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
-        <h1>Prijava <span class="hn">radnika</span></h1>
-        <button type="button" class="btn-ghost btn-sm" id="backFromWorkerBtn">Nazad</button>
-      </div>
-      <p class="muted" style="margin-bottom: 1.2rem;">
-        Unesi ID radnika (npr. <strong>1</strong>) i klikni <strong>Login</strong>. Kad izlaziš, dugme prelazi na <strong>Sign Out</strong>.
-      </p>
-
-      <form id="workerPunchForm">
+    <!-- PRIJAVA RADNIKA -->
+    <div id="sec-worker" class="box hide">
+      <h2 style="margin-bottom:14px;">Prijava radnika</h2>
+      <form id="workerForm">
         <div class="field">
-          <label for="workerIdField">ID broj radnika</label>
-          <input type="number" id="workerIdField" min="1" placeholder="Unesi ID (npr. 1)" required />
+          <label>ID radnika (probaj 1)</label>
+          <input type="number" id="wId" min="1" placeholder="1" required />
         </div>
-
         <div class="field">
-          <label for="workerNameField">Ime i prezime radnika</label>
-          <input type="text" id="workerNameField" placeholder="Ime se prikazuje automatski" readonly />
+          <label>Ime i prezime</label>
+          <input type="text" id="wName" readonly placeholder="Prikaže se automatski" />
         </div>
-
-        <div class="two-col-row">
+        <div class="row2">
           <div class="field">
-            <label for="entryInField">Datum i vrijeme ulaska</label>
-            <input type="datetime-local" id="entryInField" required />
+            <label>Datum i vrijeme ulaska</label>
+            <input type="datetime-local" id="wIn" required />
           </div>
           <div class="field">
-            <label for="entryOutField">Datum i vrijeme izlaska</label>
-            <input type="datetime-local" id="entryOutField" />
+            <label>Datum i vrijeme izlaska</label>
+            <input type="datetime-local" id="wOut" />
           </div>
         </div>
-
-        <button type="submit" id="workerPunchBtn" class="btn-ok" style="width:100%;">Login</button>
+        <button type="submit" id="punchBtn" class="btn-green" style="width:100%; padding:13px;">Login</button>
       </form>
+      <div id="wMsg" class="notice hide"></div>
+    </div>
 
-      <div id="workerStatusNote" class="msg hidden"></div>
-
-      <div style="margin-top: 1.3rem; padding-top: 1rem; border-top: 1px solid var(--border);">
-        <div style="font-size: 0.84rem; font-weight: 700; color: var(--muted); margin-bottom: 0.5rem;">
-          TRENUTNO PRIJAVLJENI RADNICI:
-        </div>
-        <div id="activeWorkersList" style="display:flex; flex-direction:column; gap:0.45rem;"></div>
-      </div>
-    </section>
-
-    <!-- 2. ADMIN PRIJAVA -->
-    <section id="view-adminLogin" class="card card-sm hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
-        <h2>Admin <span class="hn">prijava</span></h2>
-        <button type="button" class="btn-ghost btn-sm" id="backFromAdminLoginBtn">Nazad</button>
-      </div>
-      <p class="muted" style="margin-bottom: 1rem;">Unesi ime admina (<strong>nermin</strong>) i šifru (<strong>989</strong>).</p>
-
+    <!-- ADMIN PRIJAVA -->
+    <div id="sec-admin-login" class="box hide">
+      <h2 style="margin-bottom:14px;">Admin prijava</h2>
       <form id="adminLoginForm">
         <div class="field">
-          <label for="adminNameInput">Ime admina</label>
-          <input type="text" id="adminNameInput" placeholder="nermin" required />
+          <label>Ime admina (nermin)</label>
+          <input type="text" id="aUser" required />
         </div>
         <div class="field">
-          <label for="adminPassInput">Šifra</label>
-          <input type="password" id="adminPassInput" placeholder="989" required />
+          <label>Šifra (989)</label>
+          <input type="password" id="aPass" required />
         </div>
-        <button type="submit" class="btn-red" style="width:100%;">Prijavi se kao Admin</button>
+        <button type="submit" class="btn-red" style="width:100%; padding:12px;">Prijavi</button>
       </form>
+      <div id="aMsg" class="notice hide"></div>
+    </div>
 
-      <div id="adminLoginMsg" class="msg hidden"></div>
-    </section>
-
-    <!-- 3. ADMIN PANEL -->
-    <section id="view-adminPanel" class="hidden">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
-          <div>
-            <h1>Admin panel — <span id="adminActiveName">Nermin</span></h1>
-            <p class="muted">Satnice, topli obrok, prevoz, bolovanje, godišnji odmor i administratori.</p>
-          </div>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <button type="button" class="btn-ghost btn-sm" id="exportCsvBtn">Izvezi CSV</button>
-            <button type="button" class="btn-ghost btn-sm" id="logoutAdminBtn">Odjavi se</button>
-          </div>
+    <!-- ADMIN PANEL -->
+    <div id="sec-admin-panel" class="hide">
+      <div class="box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <h2>Admin panel</h2>
+          <button type="button" class="btn-dark" id="logoutBtn">Odjavi se</button>
         </div>
-
-        <div class="stats">
-          <div class="stat-box">
-            <div class="stat-label">Zaposlenika</div>
-            <div class="stat-val" id="admWorkersCount">0</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Ukupno sati</div>
-            <div class="stat-val" id="admTotalHours">0 h</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Ukupno za isplatu</div>
-            <div class="stat-val" style="color:var(--ok);" id="admTotalPay">0.00 KM</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">GO / Bolovanje</div>
-            <div class="stat-val" id="admTotalAbsence">0 d / 0 d</div>
-          </div>
-        </div>
+        <p style="color:#9ca3af; margin-top:6px;">Upravljanje radnicima, satnicama, toplim obrokom, prevozom i bolovanjem/godišnjim.</p>
       </div>
 
-      <!-- MJESEČNA STATISTIKA RADNIKA -->
-      <div class="card">
-        <h2>Mjesečna statistika radnika</h2>
-        <div class="row" style="margin-bottom: 1rem;">
-          <div class="field" style="margin-bottom:0; flex:2;">
-            <label for="statWorkerSelect">Radnik</label>
-            <select id="statWorkerSelect"></select>
-          </div>
-          <div class="field" style="margin-bottom:0;">
-            <label for="statMonthInput">Mjesec</label>
-            <input type="month" id="statMonthInput" />
-          </div>
-        </div>
-        <div class="stats" id="workerMonthlyCards"></div>
-      </div>
-
-      <!-- RADNICI: SATNICA, TOPLI OBROK, PREVOZ -->
-      <div class="card">
-        <h2>Dodaj zaposlenika / Satnica, topli obrok i prevoz</h2>
-        <form id="addWorkerForm" class="row" style="margin-bottom: 1.2rem;">
-          <div class="field" style="margin-bottom:0; max-width:105px;">
-            <label for="newWorkerId">ID</label>
-            <input type="number" id="newWorkerId" min="1" placeholder="2" required />
-          </div>
-          <div class="field" style="margin-bottom:0; flex:2;">
-            <label for="newWorkerName">Ime i prezime</label>
-            <input type="text" id="newWorkerName" placeholder="Ime i prezime" required />
-          </div>
-          <div class="field" style="margin-bottom:0;">
-            <label for="newWorkerRate">Satnica (KM)</label>
-            <input type="number" step="0.1" min="0" id="newWorkerRate" value="8" required />
-          </div>
-          <div class="field" style="margin-bottom:0;">
-            <label for="newWorkerMeal">Topli obrok (KM)</label>
-            <input type="number" step="0.5" min="0" id="newWorkerMeal" value="10" required />
-          </div>
-          <div class="field" style="margin-bottom:0;">
-            <label for="newWorkerTransport">Prevoz (KM)</label>
-            <input type="number" step="0.5" min="0" id="newWorkerTransport" value="4" required />
-          </div>
-          <button type="submit" class="btn-red">+ Dodaj</button>
+      <div class="box">
+        <h3 style="margin-bottom:10px;">Dodaj radnika</h3>
+        <form id="addWorkerForm" class="row2">
+          <div class="field"><label>ID</label><input type="number" id="nwId" min="1" required /></div>
+          <div class="field"><label>Ime i prezime</label><input type="text" id="nwName" required /></div>
+          <div class="field"><label>Satnica (KM)</label><input type="number" step="0.5" id="nwRate" value="8" required /></div>
+          <div class="field"><label>Topli obrok (KM)</label><input type="number" step="0.5" id="nwMeal" value="10" required /></div>
+          <div class="field"><label>Prevoz (KM)</label><input type="number" step="0.5" id="nwTrans" value="4" required /></div>
+          <div class="field" style="display:flex; align-items:flex-end;"><button type="submit" class="btn-green" style="width:100%;">Dodaj</button></div>
         </form>
+      </div>
 
-        <div class="table-wrap">
+      <div class="box">
+        <h3 style="margin-bottom:10px;">Dodaj sate / Bolovanje / Godišnji</h3>
+        <form id="addLogForm" class="row2">
+          <div class="field"><label>Radnik</label><select id="logWorker"></select></div>
+          <div class="field"><label>Vrsta</label><select id="logType"><option value="RAD">Rad</option><option value="GO">Godišnji</option><option value="BOL">Bolovanje</option></select></div>
+          <div class="field"><label>Sati</label><input type="number" step="0.5" id="logHours" value="8" required /></div>
+          <div class="field"><label>% Satnice</label><input type="number" step="5" id="logPct" value="100" required /></div>
+          <div class="field" style="grid-column: 1 / -1;"><button type="submit" class="btn-red" style="width:100%;">Sačuvaj zapis</button></div>
+        </form>
+      </div>
+
+      <div class="box">
+        <h3 style="margin-bottom:10px;">Dodaj novog admina</h3>
+        <form id="addAdminForm" class="row2">
+          <div class="field"><label>Ime admina</label><input type="text" id="naName" required /></div>
+          <div class="field"><label>Šifra</label><input type="text" id="naPass" required /></div>
+          <div class="field" style="grid-column: 1 / -1;"><button type="submit" class="btn-dark" style="width:100%;">Dodaj admina</button></div>
+        </form>
+      </div>
+
+      <div class="box">
+        <h3 style="margin-bottom:8px;">Pregled zapisa i mjesečna zarada</h3>
+        <div style="overflow-x:auto;">
           <table>
             <thead>
-              <tr>
-                <th>ID</th>
-                <th>Radnik</th>
-                <th>Satnica</th>
-                <th>Topli obrok</th>
-                <th>Prevoz</th>
-                <th>Sati</th>
-                <th>Akcija</th>
-              </tr>
+              <tr><th>Radnik</th><th>Vrsta</th><th>Ulaz</th><th>Izlaz</th><th>Sati</th><th>%</th><th>Zarada</th></tr>
             </thead>
-            <tbody id="admWorkersBody"></tbody>
+            <tbody id="logsTable"></tbody>
           </table>
         </div>
       </div>
-
-      <!-- UNOS SATA / BOLOVANJA / GODIŠNJEG -->
-      <div class="card">
-        <h2>Dodaj sate / Bolovanje / Godišnji odmor (% satnice)</h2>
-        <form id="adminLogForm" class="row">
-          <div class="field" style="margin-bottom:0; flex:1.5;">
-            <label for="admLogWorker">Radnik</label>
-            <select id="admLogWorker" required></select>
-          </div>
-          <div class="field" style="margin-bottom:0;">
-            <label for="admLogDate">Datum</label>
-            <input type="date" id="admLogDate" required />
-          </div>
-          <div class="field" style="margin-bottom:0;">
-            <label for="admLogType">Vrsta</label>
-            <select id="admLogType">
-              <option value="RAD">Radni sati</option>
-              <option value="GO">Godišnji odmor</option>
-              <option value="BOL">Bolovanje</option>
-            </select>
-          </div>
-          <div class="field" style="margin-bottom:0; max-width:110px;">
-            <label for="admLogHours">Sati</label>
-            <input type="number" step="0.5" min="0.5" id="admLogHours" value="8" required />
-          </div>
-          <div class="field" style="margin-bottom:0; max-width:140px;">
-            <label for="admPayPercent">% Satnice</label>
-            <input type="number" step="5" min="0" max="200" id="admPayPercent" value="100" required />
-          </div>
-          <button type="submit" class="btn-ok">Sačuvaj</button>
-        </form>
-        <div id="admSaveMsg" class="msg hidden"></div>
-      </div>
-
-      <!-- DODAVANJE ADMINA -->
-      <div class="card">
-        <h2>Administratori</h2>
-        <form id="addAdminForm" class="row" style="margin-bottom: 1rem;">
-          <div class="field" style="margin-bottom:0;">
-            <label for="newAdminName">Ime admina</label>
-            <input type="text" id="newAdminName" placeholder="npr. adnan" required />
-          </div>
-          <div class="field" style="margin-bottom:0;">
-            <label for="newAdminPass">Šifra</label>
-            <input type="text" id="newAdminPass" placeholder="npr. 1234" required />
-          </div>
-          <button type="submit" class="btn-red">+ Dodaj admina</button>
-        </form>
-        <div id="admAccountMsg" class="msg hidden" style="margin-bottom:1rem;"></div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Admin</th>
-                <th>Uloga</th>
-                <th>Akcija</th>
-              </tr>
-            </thead>
-            <tbody id="admAccountsBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- SVI ZAPISI -->
-      <div class="card">
-        <h2>Svi zapisi</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Datum</th>
-                <th>ID</th>
-                <th>Radnik</th>
-                <th>Vrsta</th>
-                <th>Ulaz</th>
-                <th>Izlaz</th>
-                <th>Sati</th>
-                <th>%</th>
-                <th>Zarada</th>
-                <th>Akcija</th>
-              </tr>
-            </thead>
-            <tbody id="admLogsBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <p>&copy; <span id="year"></span> Metal<span class="hn" style="font-weight:700;">HN</span>.</p>
-  </footer>
+    </div>
+  </div>
 
   <script>
-    (function () {
-      const STORAGE_KEY = "metalhn_data_v5";
+    let memStore = null;
 
-      const defaultData = {
-        admins: [{ name: "nermin", pass: "989", primary: true }],
-        workers: [{ id: 1, name: "Stjepan Tomašević", hourlyRate: 8.5, mealPerDay: 10, transportPerDay: 4 }],
+    function readStore() {
+      if (memStore) return memStore;
+      const fallback = {
+        admins: [{ name: "nermin", pass: "989" }],
+        workers: [{ id: 1, name: "Stjepan Tomašević", rate: 8.5, meal: 10, trans: 4 }],
         logs: []
       };
-
-      function cloneData(obj) {
-        return JSON.parse(JSON.stringify(obj));
+      try {
+        const raw = window.localStorage.getItem("metalhn_simple_v1");
+        memStore = raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        memStore = fallback;
       }
+      return memStore;
+    }
 
-      function loadData() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) {
-            const fresh = cloneData(defaultData);
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
-            return fresh;
-          }
-          const parsed = JSON.parse(raw);
-          return {
-            admins: Array.isArray(parsed.admins) && parsed.admins.length ? parsed.admins : cloneData(defaultData.admins),
-            workers: Array.isArray(parsed.workers) && parsed.workers.length ? parsed.workers.map(w => ({
-              id: Number(w.id),
-              name: String(w.name || `Radnik #${w.id}`),
-              hourlyRate: Number(w.hourlyRate ?? 8),
-              mealPerDay: Number(w.mealPerDay ?? 10),
-              transportPerDay: Number(w.transportPerDay ?? 4)
-            })) : cloneData(defaultData.workers),
-            logs: Array.isArray(parsed.logs) ? parsed.logs : []
-          };
-        } catch (_) {
-          return cloneData(defaultData);
-        }
+    function writeStore() {
+      try {
+        window.localStorage.setItem("metalhn_simple_v1", JSON.stringify(memStore));
+      } catch (e) {}
+    }
+
+    const db = readStore();
+
+    function openSection(id) {
+      ["sec-home", "sec-worker", "sec-admin-login", "sec-admin-panel"].forEach(s => {
+        const el = document.getElementById(s);
+        if (el) el.classList.toggle("hide", s !== id);
+      });
+      if (id === "sec-worker") prepareWorkerForm();
+      if (id === "sec-admin-panel") renderAdminTables();
+    }
+
+    function nowInput() {
+      const d = new Date();
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().slice(0, 16);
+    }
+
+    function prepareWorkerForm() {
+      const idVal = Number(document.getElementById("wId").value);
+      const w = db.workers.find(x => x.id === idVal);
+      document.getElementById("wName").value = w ? w.name : (idVal ? "Nepoznat ID" : "");
+      const open = db.logs.find(l => l.workerId === idVal && l.open);
+      const btn = document.getElementById("punchBtn");
+      if (open) {
+        document.getElementById("wIn").value = open.rawIn;
+        document.getElementById("wOut").value = nowInput();
+        btn.textContent = "Sign Out";
+        btn.className = "btn-red";
+      } else {
+        document.getElementById("wIn").value = nowInput();
+        document.getElementById("wOut").value = "";
+        btn.textContent = "Login";
+        btn.className = "btn-green";
       }
+    }
 
-      let state = loadData();
-      let activeAdminName = null;
+    document.getElementById("wId").addEventListener("input", prepareWorkerForm);
 
-      function persist() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    document.getElementById("workerForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const idVal = Number(document.getElementById("wId").value);
+      const w = db.workers.find(x => x.id === idVal);
+      const msg = document.getElementById("wMsg");
+      msg.classList.remove("hide");
+      if (!w) {
+        msg.textContent = "Radnik s tim ID-om ne postoji.";
+        return;
       }
+      const inVal = document.getElementById("wIn").value || nowInput();
+      const outVal = document.getElementById("wOut").value;
+      const open = db.logs.find(l => l.workerId === w.id && l.open);
 
-      function round2(n) {
-        return Math.round((Number(n) || 0) * 100) / 100;
-      }
-
-      function esc(s) {
-        return String(s ?? "")
-          .replaceAll("&", "&amp;")
-          .replaceAll("<", "&lt;")
-          .replaceAll(">", "&gt;")
-          .replaceAll('"', "&quot;");
-      }
-
-      function todayISO() {
-        const d = new Date();
-        return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-      }
-
-      function nowLocalDT() {
-        const d = new Date();
-        return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-      }
-
-      function fmtDT(v) {
-        return v ? v.replace("T", " ") : "-";
-      }
-
-      function calcHours(inStr, outStr) {
-        if (!inStr || !outStr) return 0;
-        const a = new Date(inStr).getTime();
-        const b = new Date(outStr).getTime();
-        if (Number.isNaN(a) || Number.isNaN(b) || b <= a) return 0;
-        return round2((b - a) / 3600000);
-      }
-
-      function showScreen(screenId) {
-        const ids = ["view-splash", "view-workerLogin", "view-adminLogin", "view-adminPanel"];
-        ids.forEach(id => {
-          const el = document.getElementById(id);
-          if (el) {
-            if (id === screenId) el.classList.remove("hidden");
-            else el.classList.add("hidden");
-          }
+      if (open) {
+        const end = outVal || nowInput();
+        const diff = Math.max(0, Math.round(((new Date(end) - new Date(inVal)) / 3600000) * 100) / 100);
+        open.rawOut = end;
+        open.outText = end.replace("T", " ");
+        open.hours = diff;
+        open.pct = 100;
+        open.open = false;
+        writeStore();
+        msg.textContent = `Sign Out: ${w.name} — ${diff} h.`;
+      } else {
+        db.logs.unshift({
+          id: String(Date.now()),
+          workerId: w.id,
+          workerName: w.name,
+          type: "RAD",
+          rawIn: inVal,
+          rawOut: outVal || "",
+          inText: inVal.replace("T", " "),
+          outText: outVal ? outVal.replace("T", " ") : "U smjeni",
+          hours: outVal ? Math.max(0, Math.round(((new Date(outVal) - new Date(inVal)) / 3600000) * 100) / 100) : 0,
+          pct: 100,
+          open: !outVal
         });
-        if (screenId === "workerLogin") syncWorkerUI();
-        if (screenId === "adminPanel" && activeAdminName) renderAdmin();
+        writeStore();
+        msg.textContent = `Login: ${w.name} (${inVal.replace("T", " ")}).`;
       }
+      prepareWorkerForm();
+    });
 
-      function findOpenShift(workerId) {
-        return state.logs.find(l => l.workerId === workerId && l.type === "RAD" && l.status === "OPEN");
+    document.getElementById("adminLoginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const u = document.getElementById("aUser").value.trim().toLowerCase();
+      const p = document.getElementById("aPass").value.trim();
+      const ok = db.admins.some(a => a.name.toLowerCase() === u && String(a.pass) === p);
+      const msg = document.getElementById("aMsg");
+      if (!ok) {
+        msg.textContent = "Pogrešno ime ili šifra.";
+        msg.classList.remove("hide");
+        return;
       }
+      msg.classList.add("hide");
+      openSection("sec-admin-panel");
+    });
 
-      function renderActiveList() {
-        const box = document.getElementById("activeWorkersList");
-        const open = state.logs.filter(l => l.status === "OPEN");
-        if (!open.length) {
-          box.innerHTML = `<div class="muted" style="font-size:0.84rem;">Niko trenutno nije prijavljen.</div>`;
-          return;
-        }
-        box.innerHTML = open.map(l => {
-          const w = state.workers.find(x => x.id === l.workerId);
-          const name = w ? w.name : `Radnik #${l.workerId}`;
-          return `
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; background:var(--surface-2); border:1px solid var(--border); padding:0.55rem 0.75rem; border-radius:8px;">
-              <div>
-                <strong>#${l.workerId} — ${esc(name)}</strong>
-                <div class="muted" style="font-size:0.78rem;">Ulaz: ${esc(l.checkIn)}</div>
-              </div>
-              <button type="button" class="btn-red btn-sm" data-quick-out="${l.workerId}">Sign Out</button>
-            </div>
-          `;
-        }).join("");
+    function renderAdminTables() {
+      const sel = document.getElementById("logWorker");
+      sel.innerHTML = db.workers.map(w => `<option value="${w.id}">#${w.id} ${w.name}</option>`).join("");
 
-        box.querySelectorAll("[data-quick-out]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            document.getElementById("workerIdField").value = btn.getAttribute("data-quick-out");
-            syncWorkerUI();
-          });
-        });
+      const tbody = document.getElementById("logsTable");
+      if (!db.logs.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="color:#9ca3af;">Nema zapisa.</td></tr>`;
+        return;
       }
+      tbody.innerHTML = db.logs.map(l => {
+        const w = db.workers.find(x => x.id === l.workerId) || { rate: 8 };
+        const pay = ((Number(l.hours) || 0) * Number(w.rate || 0) * ((Number(l.pct) || 100) / 100)).toFixed(2);
+        return `<tr>
+          <td>${l.workerName || "#" + l.workerId}</td>
+          <td>${l.type}</td>
+          <td>${l.inText || "-"}</td>
+          <td>${l.outText || "-"}</td>
+          <td>${l.hours || 0}</td>
+          <td>${l.pct || 100}%</td>
+          <td>${pay} KM</td>
+        </tr>`;
+      }).join("");
+    }
 
-      function syncWorkerUI() {
-        const idVal = Number(document.getElementById("workerIdField").value);
-        const nameEl = document.getElementById("workerNameField");
-        const inEl = document.getElementById("entryInField");
-        const outEl = document.getElementById("entryOutField");
-        const btnEl = document.getElementById("workerPunchBtn");
+    document.getElementById("addWorkerForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const id = Number(document.getElementById("nwId").value);
+      const name = document.getElementById("nwName").value.trim();
+      const rate = Number(document.getElementById("nwRate").value) || 0;
+      const meal = Number(document.getElementById("nwMeal").value) || 0;
+      const trans = Number(document.getElementById("nwTrans").value) || 0;
+      if (!id || !name || db.workers.some(w => w.id === id)) return;
+      db.workers.push({ id, name, rate, meal, trans });
+      writeStore();
+      this.reset();
+      renderAdminTables();
+    });
 
-        renderActiveList();
-
-        if (!idVal) {
-          nameEl.value = "";
-          if (!inEl.value) inEl.value = nowLocalDT();
-          outEl.value = "";
-          btnEl.textContent = "Login";
-          btnEl.className = "btn-ok";
-          return;
-        }
-
-        const w = state.workers.find(x => x.id === idVal);
-        if (!w) {
-          nameEl.value = "Nepoznat ID radnika";
-          btnEl.textContent = "Login";
-          btnEl.className = "btn-ok";
-          return;
-        }
-
-        nameEl.value = w.name;
-        const openShift = findOpenShift(w.id);
-        if (openShift) {
-          inEl.value = openShift.rawIn || nowLocalDT();
-          outEl.value = nowLocalDT();
-          btnEl.textContent = "Sign Out";
-          btnEl.className = "btn-red";
-        } else {
-          inEl.value = nowLocalDT();
-          outEl.value = "";
-          btnEl.textContent = "Login";
-          btnEl.className = "btn-ok";
-        }
-      }
-
-      document.getElementById("workerPunchForm").addEventListener("submit", function (e) {
-        e.preventDefault();
-        const idVal = Number(document.getElementById("workerIdField").value);
-        const inVal = document.getElementById("entryInField").value || nowLocalDT();
-        const outVal = document.getElementById("entryOutField").value;
-        const note = document.getElementById("workerStatusNote");
-
-        const w = state.workers.find(x => x.id === idVal);
-        if (!w) {
-          note.textContent = `Radnik sa ID ${idVal} ne postoji.`;
-          note.classList.remove("hidden");
-          return;
-        }
-
-        const openShift = findOpenShift(w.id);
-        if (openShift) {
-          const finalOut = outVal || nowLocalDT();
-          const hrs = calcHours(inVal, finalOut);
-          if (hrs <= 0) {
-            note.textContent = "Izlaz mora biti nakon ulaska.";
-            note.classList.remove("hidden");
-            return;
-          }
-          openShift.rawIn = inVal;
-          openShift.rawOut = finalOut;
-          openShift.checkIn = fmtDT(inVal);
-          openShift.checkOut = fmtDT(finalOut);
-          openShift.hours = hrs;
-          openShift.payPercent = 100;
-          openShift.status = "CLOSED";
-          persist();
-          note.textContent = `Sign Out: ${w.name} (#${w.id}) — ${hrs} h (${round2(hrs * w.hourlyRate).toFixed(2)} KM).`;
-          note.classList.remove("hidden");
-        } else {
-          if (outVal) {
-            const hrs = calcHours(inVal, outVal);
-            if (hrs <= 0) {
-              note.textContent = "Izlaz mora biti nakon ulaska.";
-              note.classList.remove("hidden");
-              return;
-            }
-            state.logs.unshift({
-              id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
-              workerId: w.id,
-              date: inVal.slice(0, 10),
-              type: "RAD",
-              rawIn: inVal,
-              rawOut: outVal,
-              checkIn: fmtDT(inVal),
-              checkOut: fmtDT(outVal),
-              hours: hrs,
-              payPercent: 100,
-              status: "CLOSED"
-            });
-            persist();
-            note.textContent = `Smjena upisana za ${w.name} (#${w.id}): ${hrs} h.`;
-            note.classList.remove("hidden");
-          } else {
-            state.logs.unshift({
-              id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
-              workerId: w.id,
-              date: inVal.slice(0, 10),
-              type: "RAD",
-              rawIn: inVal,
-              rawOut: "",
-              checkIn: fmtDT(inVal),
-              checkOut: "U smjeni...",
-              hours: 0,
-              payPercent: 100,
-              status: "OPEN"
-            });
-            persist();
-            note.textContent = `Login: ${w.name} (#${w.id}) u ${fmtDT(inVal)}.`;
-            note.classList.remove("hidden");
-          }
-        }
-
-        syncWorkerUI();
-        if (activeAdminName) renderAdmin();
+    document.getElementById("addLogForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const wId = Number(document.getElementById("logWorker").value);
+      const w = db.workers.find(x => x.id === wId);
+      const type = document.getElementById("logType").value;
+      const hours = Number(document.getElementById("logHours").value) || 0;
+      const pct = Number(document.getElementById("logPct").value) || 100;
+      db.logs.unshift({
+        id: String(Date.now()),
+        workerId: wId,
+        workerName: w ? w.name : "Radnik #" + wId,
+        type,
+        inText: "-",
+        outText: "-",
+        hours,
+        pct,
+        open: false
       });
+      writeStore();
+      renderAdminTables();
+    });
 
-      document.getElementById("workerIdField").addEventListener("input", syncWorkerUI);
+    document.getElementById("addAdminForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const name = document.getElementById("naName").value.trim();
+      const pass = document.getElementById("naPass").value.trim();
+      if (!name || !pass) return;
+      db.admins.push({ name, pass });
+      writeStore();
+      this.reset();
+      alert("Admin dodan.");
+    });
 
-      document.getElementById("adminLoginForm").addEventListener("submit", function (e) {
-        e.preventDefault();
-        const u = document.getElementById("adminNameInput").value.trim().toLowerCase();
-        const p = document.getElementById("adminPassInput").value.trim();
-        const msg = document.getElementById("adminLoginMsg");
-
-        const found = state.admins.find(a => String(a.name).toLowerCase() === u && String(a.pass) === p);
-        if (!found) {
-          msg.textContent = "Pogrešno ime admina ili šifra.";
-          msg.classList.remove("hidden");
-          return;
-        }
-
-        msg.classList.add("hidden");
-        document.getElementById("adminPassInput").value = "";
-        activeAdminName = found.name;
-        document.getElementById("adminActiveName").textContent = found.name;
-        renderAdmin();
-        showScreen("adminPanel");
-      });
-
-      function calcLogPay(log, worker) {
-        if (!worker) return 0;
-        return round2((Number(log.hours) || 0) * Number(worker.hourlyRate || 0) * ((Number(log.payPercent ?? 100)) / 100));
-      }
-
-      function renderMonthly() {
-        const box = document.getElementById("workerMonthlyCards");
-        const wId = Number(document.getElementById("statWorkerSelect").value);
-        const month = document.getElementById("statMonthInput").value;
-        const w = state.workers.find(x => x.id === wId);
-        if (!w) return;
-
-        const mLogs = state.logs.filter(l => l.workerId === w.id && (!month || String(l.date || "").startsWith(month)));
-        const radH = mLogs.filter(l => l.type === "RAD").reduce((s, l) => s + (Number(l.hours) || 0), 0);
-        const goH = mLogs.filter(l => l.type === "GO").reduce((s, l) => s + (Number(l.hours) || 0), 0);
-        const bolH = mLogs.filter(l => l.type === "BOL").reduce((s, l) => s + (Number(l.hours) || 0), 0);
-        const hoursPay = mLogs.reduce((s, l) => s + calcLogPay(l, w), 0);
-        const days = new Set(mLogs.filter(l => l.type === "RAD" && (Number(l.hours) > 0 || l.status === "OPEN")).map(l => l.date)).size;
-        const extras = round2(days * (Number(w.mealPerDay || 0) + Number(w.transportPerDay || 0)));
-        const total = round2(hoursPay + extras);
-
-        box.innerHTML = `
-          <div class="stat-box"><div class="stat-label">Radni sati</div><div class="stat-val">${round2(radH)} h</div><div class="muted" style="font-size:0.78rem;">Dana: ${days}</div></div>
-          <div class="stat-box"><div class="stat-label">GO / Bolovanje</div><div class="stat-val">${round2(goH)} h / ${round2(bolH)} h</div></div>
-          <div class="stat-box"><div class="stat-label">Topli obrok + Prevoz</div><div class="stat-val">${extras.toFixed(2)} KM</div></div>
-          <div class="stat-box"><div class="stat-label">Ukupna zarada</div><div class="stat-val" style="color:var(--ok);">${total.toFixed(2)} KM</div></div>
-        `;
-      }
-
-      function renderAdmin() {
-        let hrsSum = 0, paySum = 0, goCount = 0, bolCount = 0;
-        state.logs.forEach(l => {
-          const w = state.workers.find(x => x.id === l.workerId);
-          if (l.type === "RAD") hrsSum += Number(l.hours) || 0;
-          if (l.type === "GO") goCount += 1;
-          if (l.type === "BOL") bolCount += 1;
-          paySum += calcLogPay(l, w);
-        });
-        state.workers.forEach(w => {
-          const days = new Set(state.logs.filter(l => l.workerId === w.id && l.type === "RAD" && (Number(l.hours) > 0 || l.status === "OPEN")).map(l => l.date)).size;
-          paySum += days * (Number(w.mealPerDay || 0) + Number(w.transportPerDay || 0));
-        });
-
-        document.getElementById("admWorkersCount").textContent = state.workers.length;
-        document.getElementById("admTotalHours").textContent = `${round2(hrsSum)} h`;
-        document.getElementById("admTotalPay").textContent = `${round2(paySum).toFixed(2)} KM`;
-        document.getElementById("admTotalAbsence").textContent = `${goCount} d / ${bolCount} d`;
-
-        const opts = state.workers.map(w => `<option value="${w.id}">ID ${w.id} — ${esc(w.name)}</option>`).join("");
-        const logSel = document.getElementById("admLogWorker");
-        const prevLog = logSel.value;
-        logSel.innerHTML = opts;
-        if (prevLog) logSel.value = prevLog;
-
-        const statSel = document.getElementById("statWorkerSelect");
-        const prevStat = statSel.value;
-        statSel.innerHTML = opts;
-        if (prevStat) statSel.value = prevStat;
-        renderMonthly();
-
-        document.getElementById("admWorkersBody").innerHTML = state.workers.map(w => {
-          const wHrs = state.logs.filter(l => l.workerId === w.id).reduce((s, x) => s + (Number(x.hours) || 0), 0);
-          return `
-            <tr>
-              <td><strong>#${w.id}</strong></td>
-              <td>${esc(w.name)}</td>
-              <td><input type="number" step="0.1" min="0" class="inline-num" data-w-rate="${w.id}" value="${w.hourlyRate}" /></td>
-              <td><input type="number" step="0.5" min="0" class="inline-num" data-w-meal="${w.id}" value="${w.mealPerDay}" /></td>
-              <td><input type="number" step="0.5" min="0" class="inline-num" data-w-tr="${w.id}" value="${w.transportPerDay}" /></td>
-              <td><strong>${round2(wHrs)} h</strong></td>
-              <td><button type="button" class="btn-ghost btn-sm" data-del-w="${w.id}">Obriši</button></td>
-            </tr>
-          `;
-        }).join("");
-
-        document.querySelectorAll("[data-w-rate]").forEach(inp => inp.addEventListener("change", () => {
-          const w = state.workers.find(x => x.id === Number(inp.getAttribute("data-w-rate")));
-          if (w) { w.hourlyRate = Math.max(0, Number(inp.value) || 0); persist(); renderAdmin(); }
-        }));
-        document.querySelectorAll("[data-w-meal]").forEach(inp => inp.addEventListener("change", () => {
-          const w = state.workers.find(x => x.id === Number(inp.getAttribute("data-w-meal")));
-          if (w) { w.mealPerDay = Math.max(0, Number(inp.value) || 0); persist(); renderAdmin(); }
-        }));
-        document.querySelectorAll("[data-w-tr]").forEach(inp => inp.addEventListener("change", () => {
-          const w = state.workers.find(x => x.id === Number(inp.getAttribute("data-w-tr")));
-          if (w) { w.transportPerDay = Math.max(0, Number(inp.value) || 0); persist(); renderAdmin(); }
-        }));
-        document.querySelectorAll("[data-del-w]").forEach(btn => btn.addEventListener("click", () => {
-          const id = Number(btn.getAttribute("data-del-w"));
-          state.workers = state.workers.filter(x => x.id !== id);
-          persist();
-          renderAdmin();
-        }));
-
-        document.getElementById("admAccountsBody").innerHTML = state.admins.map(a => `
-          <tr>
-            <td><strong>${esc(a.name)}</strong></td>
-            <td>${a.primary ? "Glavni admin" : "Admin"}</td>
-            <td>${a.primary ? `<span class="muted">Zaštićeno</span>` : `<button type="button" class="btn-ghost btn-sm" data-del-a="${esc(a.name)}">Ukloni</button>`}</td>
-          </tr>
-        `).join("");
-
-        document.querySelectorAll("[data-del-a]").forEach(btn => btn.addEventListener("click", () => {
-          const name = btn.getAttribute("data-del-a");
-          state.admins = state.admins.filter(x => x.name !== name || x.primary);
-          persist();
-          renderAdmin();
-        }));
-
-        const lBody = document.getElementById("admLogsBody");
-        if (!state.logs.length) {
-          lBody.innerHTML = `<tr><td colspan="10" class="muted">Nema zapisa.</td></tr>`;
-          return;
-        }
-
-        lBody.innerHTML = state.logs.map(l => {
-          const w = state.workers.find(x => x.id === l.workerId);
-          return `
-            <tr>
-              <td>${esc(l.date)}</td>
-              <td>#${l.workerId}</td>
-              <td>${esc(w ? w.name : `Radnik #${l.workerId}`)}</td>
-              <td>${esc(l.type)}</td>
-              <td>${esc(l.checkIn || "-")}</td>
-              <td>${esc(l.checkOut || "-")}</td>
-              <td><strong>${Number(l.hours) || 0} h</strong></td>
-              <td><input type="number" step="5" min="0" max="200" class="inline-num" style="width:68px;" data-l-pct="${esc(l.id)}" value="${l.payPercent ?? 100}" />%</td>
-              <td><strong style="color:var(--ok);">${calcLogPay(l, w).toFixed(2)} KM</strong></td>
-              <td><button type="button" class="btn-ghost btn-sm" data-del-l="${esc(l.id)}">Obriši</button></td>
-            </tr>
-          `;
-        }).join("");
-
-        lBody.querySelectorAll("[data-l-pct]").forEach(inp => inp.addEventListener("change", () => {
-          const log = state.logs.find(x => x.id === inp.getAttribute("data-l-pct"));
-          if (log) { log.payPercent = Math.max(0, Number(inp.value) || 0); persist(); renderAdmin(); }
-        }));
-        lBody.querySelectorAll("[data-del-l]").forEach(btn => btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-del-l");
-          state.logs = state.logs.filter(x => x.id !== id);
-          persist();
-          renderAdmin();
-        }));
-      }
-
-      document.getElementById("addWorkerForm").addEventListener("submit", function (e) {
-        e.preventDefault();
-        const id = Number(document.getElementById("newWorkerId").value);
-        const name = document.getElementById("newWorkerName").value.trim();
-        const hourlyRate = Number(document.getElementById("newWorkerRate").value) || 0;
-        const mealPerDay = Number(document.getElementById("newWorkerMeal").value) || 0;
-        const transportPerDay = Number(document.getElementById("newWorkerTransport").value) || 0;
-        if (!id || !name || state.workers.some(w => w.id === id)) return;
-        state.workers.push({ id, name, hourlyRate, mealPerDay, transportPerDay });
-        state.workers.sort((a, b) => a.id - b.id);
-        persist();
-        this.reset();
-        document.getElementById("newWorkerRate").value = "8";
-        document.getElementById("newWorkerMeal").value = "10";
-        document.getElementById("newWorkerTransport").value = "4";
-        renderAdmin();
-      });
-
-      document.getElementById("admLogType").addEventListener("change", function () {
-        document.getElementById("admPayPercent").value = this.value === "BOL" ? "80" : "100";
-      });
-
-      document.getElementById("adminLogForm").addEventListener("submit", function (e) {
-        e.preventDefault();
-        const workerId = Number(document.getElementById("admLogWorker").value);
-        const date = document.getElementById("admLogDate").value;
-        const type = document.getElementById("admLogType").value;
-        const hours = Number(document.getElementById("admLogHours").value) || 0;
-        const payPercent = Math.max(0, Number(document.getElementById("admPayPercent").value) || 0);
-        state.logs.unshift({
-          id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
-          workerId, date, type, rawIn: "", rawOut: "", checkIn: "-", checkOut: "-", hours, payPercent, status: "CLOSED"
-        });
-        persist();
-        const m = document.getElementById("admSaveMsg");
-        m.textContent = "Zapis sačuvan.";
-        m.classList.remove("hidden");
-        renderAdmin();
-      });
-
-      document.getElementById("addAdminForm").addEventListener("submit", function (e) {
-        e.preventDefault();
-        const name = document.getElementById("newAdminName").value.trim();
-        const pass = document.getElementById("newAdminPass").value.trim();
-        const msg = document.getElementById("admAccountMsg");
-        if (!name || !pass) return;
-        if (state.admins.some(a => a.name.toLowerCase() === name.toLowerCase())) {
-          msg.textContent = "Admin već postoji.";
-          msg.classList.remove("hidden");
-          return;
-        }
-        state.admins.push({ name, pass, primary: false });
-        persist();
-        this.reset();
-        msg.textContent = `Dodan admin: ${name}.`;
-        msg.classList.remove("hidden");
-        renderAdmin();
-      });
-
-      document.getElementById("exportCsvBtn").addEventListener("click", function () {
-        const rows = [["Datum", "ID", "Radnik", "Vrsta", "Ulaz", "Izlaz", "Sati", "Procenat", "Zarada_KM"]];
-        state.logs.forEach(l => {
-          const w = state.workers.find(x => x.id === l.workerId);
-          rows.push([l.date, l.workerId, w ? w.name : `Radnik #${l.workerId}`, l.type, l.checkIn, l.checkOut, l.hours, l.payPercent ?? 100, calcLogPay(l, w).toFixed(2)]);
-        });
-        const csv = rows.map(r => r.map(c => `"${String(c ?? "").replaceAll('"', '""')}"`).join(",")).join("\n");
-        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `metalhn_${todayISO()}.csv`;
-        a.click();
-        URL.revokeObjectURL(url);
-      });
-
-      document.getElementById("navWorkerBtn").addEventListener("click", () => showScreen("workerLogin"));
-      document.getElementById("navAdminBtn").addEventListener("click", () => showScreen(activeAdminName ? "adminPanel" : "adminLogin"));
-      document.getElementById("splashIconBtn").addEventListener("click", () => showScreen("workerLogin"));
-      document.getElementById("splashWorkerBtn").addEventListener("click", () => showScreen("workerLogin"));
-      document.getElementById("backFromWorkerBtn").addEventListener("click", () => showScreen("splash"));
-      document.getElementById("backFromAdminLoginBtn").addEventListener("click", () => showScreen("splash"));
-      document.getElementById("brandHomeBtn").addEventListener("click", () => showScreen(activeAdminName ? "adminPanel" : "splash"));
-      document.getElementById("logoutAdminBtn").addEventListener("click", () => { activeAdminName = null; showScreen("splash"); });
-      document.getElementById("statWorkerSelect").addEventListener("change", renderMonthly);
-      document.getElementById("statMonthInput").addEventListener("change", renderMonthly);
-
-      document.getElementById("year").textContent = new Date().getFullYear();
-      document.getElementById("admLogDate").value = todayISO();
-      document.getElementById("statMonthInput").value = todayISO().slice(0, 7);
-      document.getElementById("entryInField").value = nowLocalDT();
-    })();
+    document.getElementById("goHomeBtn").addEventListener("click", () => openSection("sec-home"));
+    document.getElementById("goWorkerBtn").addEventListener("click", () => openSection("sec-worker"));
+    document.getElementById("homeWorkerBtn").addEventListener("click", () => openSection("sec-worker"));
+    document.getElementById("goAdminBtn").addEventListener("click", () => openSection("sec-admin-login"));
+    document.getElementById("logoutBtn").addEventListener("click", () => openSection("sec-home"));
   </script>
 </body>
 </html>
