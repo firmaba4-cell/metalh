@@ -322,16 +322,16 @@
 <body>
   <header>
     <div class="nav-container">
-      <a href="#" class="brand" onclick="goHome()">Metal<span class="hn">HN</span></a>
+      <a href="#" class="brand" onclick="goHome(event)">Metal<span class="hn">HN</span></a>
       <div class="nav-actions" id="navActions">
-        <button class="btn-ghost btn-sm" onclick="showView('workerLogin')">Prijava radnika</button>
-        <button class="btn-red btn-sm" onclick="showView('adminLogin')">Admin</button>
+        <button type="button" class="btn-ghost btn-sm" onclick="showView('workerLogin')">Prijava radnika</button>
+        <button type="button" class="btn-red btn-sm" onclick="showView('adminLogin')">Admin</button>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- 0. POČETNI EKRAN: IKONICA UKRŠTENIH ALATA (KLJUČ + ČEKIĆ U X) -->
+    <!-- 0. POČETNI EKRAN -->
     <section id="view-splash" class="card splash-card">
       <button
         type="button"
@@ -341,10 +341,8 @@
         onclick="showView('workerLogin')"
       >
         <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-          <!-- Dijagonala 1 (odozgo lijevo prema dolje desno): Čekić -->
           <path d="M22 58L49 31" stroke="#f3f4f6" stroke-width="4.2" />
           <path d="M44 18L61 35L55 41L48 34L40 42L34 36Z" fill="#ef4444" stroke="#ef4444" stroke-width="2.5" />
-          <!-- Dijagonala 2 (odozgo desno prema dolje lijevo): Ključ / šarafciger -->
           <path d="M58 58L32 32" stroke="#f3f4f6" stroke-width="4.2" />
           <path d="M21 27C17.5 23.5 18 17.5 22 14.5L27.5 20L32 15.5L26.5 10C30.5 7.5 36.5 8.5 39.5 12.5C41.8 15.5 41.5 19.5 39.2 22.2L29.2 32.2C26.5 34.5 22.5 34.8 19.5 32.5L24 28Z" fill="#171a21" stroke="#f3f4f6" stroke-width="2.6" />
         </svg>
@@ -357,7 +355,7 @@
       </button>
     </section>
 
-    <!-- 1. PRIJAVA RADNIKA (ID -> IME -> ULAZ -> IZLAZ -> RELOAD) -->
+    <!-- 1. PRIJAVA RADNIKA -->
     <section id="view-workerLogin" class="card card-sm hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
         <h1>Metal<span class="hn">HN</span></h1>
@@ -435,8 +433,8 @@
             <p class="muted">Upravljanje satima radnika, godišnjim odmorima, procentom bolovanja i admin računima.</p>
           </div>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <button class="btn-ghost btn-sm" onclick="exportCSV()">Izvezi CSV</button>
-            <button class="btn-ghost btn-sm" onclick="logoutAdmin()">Odjavi se</button>
+            <button type="button" class="btn-ghost btn-sm" onclick="exportCSV()">Izvezi CSV</button>
+            <button type="button" class="btn-ghost btn-sm" onclick="logoutAdmin()">Odjavi se</button>
           </div>
         </div>
 
@@ -460,7 +458,7 @@
         </div>
       </div>
 
-      <!-- UPRAVLJANJE ADMINIMA (DODAVANJE NOVIH ADMINA) -->
+      <!-- UPRAVLJANJE ADMINIMA -->
       <div class="card">
         <h2>Administratori — Dodaj novog admina</h2>
         <form class="row" style="margin-bottom: 1.1rem;" onsubmit="addAdminAccount(event)">
@@ -490,7 +488,7 @@
         </div>
       </div>
 
-      <!-- RADNICI: GODIŠNJI ODMOR I DODAVANJE RADNIKA -->
+      <!-- RADNICI -->
       <div class="card">
         <h2>Radnici — Godišnji odmor i dodavanje radnika</h2>
         <form class="row" style="margin-bottom: 1.2rem;" onsubmit="addWorker(event)">
@@ -592,7 +590,6 @@
 
   <script>
     const STORAGE_KEY = "metalhn_data_v3";
-    const FLASH_KEY = "metalhn_flash_msg";
 
     const defaultData = {
       admins: [
@@ -604,22 +601,27 @@
       logs: []
     };
 
+    function cloneData(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
     function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultData));
-          return structuredClone(defaultData);
+          const fresh = cloneData(defaultData);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+          return fresh;
         }
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed.admins) || !parsed.admins.length) {
-          parsed.admins = structuredClone(defaultData.admins);
+          parsed.admins = cloneData(defaultData.admins);
         }
-        if (!Array.isArray(parsed.workers)) parsed.workers = structuredClone(defaultData.workers);
+        if (!Array.isArray(parsed.workers)) parsed.workers = cloneData(defaultData.workers);
         if (!Array.isArray(parsed.logs)) parsed.logs = [];
         return parsed;
       } catch {
-        return structuredClone(defaultData);
+        return cloneData(defaultData);
       }
     }
 
@@ -633,7 +635,25 @@
     document.getElementById("year").textContent = new Date().getFullYear();
     document.getElementById("admLogDate").value = todayDateISO();
     setDefaultEntryTimes();
-    showFlashIfAny();
+
+    function round1(num) {
+      return Math.round((Number(num) || 0) * 10) / 10;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function badgeHtml(type) {
+      if (type === "GO") return `<span class="badge b-go">Godišnji</span>`;
+      if (type === "BOL") return `<span class="badge b-bol">Bolovanje</span>`;
+      return `<span class="badge b-rad">Rad</span>`;
+    }
 
     function todayDateISO() {
       const d = new Date();
@@ -650,17 +670,6 @@
     function setDefaultEntryTimes() {
       document.getElementById("entryInField").value = nowLocalDatetimeValue();
       document.getElementById("entryOutField").value = "";
-    }
-
-    function showFlashIfAny() {
-      const flash = sessionStorage.getItem(FLASH_KEY);
-      if (flash) {
-        sessionStorage.removeItem(FLASH_KEY);
-        showView("workerLogin");
-        const box = document.getElementById("workerStatusNote");
-        box.textContent = flash;
-        box.classList.remove("hidden");
-      }
     }
 
     function syncWorkerName() {
@@ -705,7 +714,7 @@
       const hours = calcHoursFromDatetimes(inVal, outVal);
 
       state.logs.unshift({
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+        id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 7),
         workerId: worker.id,
         date: datePart,
         type: "RAD",
@@ -716,23 +725,28 @@
       });
 
       saveData(state);
-      sessionStorage.setItem(
-        FLASH_KEY,
-        `Zabilježena prijava za ${worker.name} (ID ${worker.id}) — ulaz: ${formatDtDisplay(inVal)}${outVal ? ", izlaz: " + formatDtDisplay(outVal) : ""}.`
-      );
+      noteBox.textContent = `Zabilježena prijava za ${worker.name} (ID ${worker.id}) — ulaz: ${formatDtDisplay(inVal)}${outVal ? ", izlaz: " + formatDtDisplay(outVal) : ""}.`;
+      noteBox.classList.remove("hidden");
 
-      window.location.reload();
+      document.getElementById("workerIdField").value = "";
+      document.getElementById("workerNameField").value = "";
+      setDefaultEntryTimes();
+
+      if (activeAdminName) renderAdminPanel();
     }
 
-    function goHome() {
+    function goHome(ev) {
+      if (ev) ev.preventDefault();
       if (activeAdminName) showView("adminPanel");
       else showView("splash");
     }
 
     function showView(viewId) {
       if (viewId === "workerLogin") setDefaultEntryTimes();
+      if (viewId === "adminPanel" && activeAdminName) renderAdminPanel();
       ["view-splash", "view-workerLogin", "view-adminLogin", "view-adminPanel"].forEach(id => {
-        document.getElementById(id).classList.toggle("hidden", id !== viewId);
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", id !== viewId);
       });
     }
 
@@ -758,7 +772,7 @@
       document.getElementById("adminActiveName").textContent = found.name;
       document.getElementById("navActions").innerHTML = `
         <span class="muted">Admin: <strong>${escapeHtml(found.name)}</strong></span>
-        <button class="btn-ghost btn-sm" onclick="logoutAdmin()">Odjavi se</button>
+        <button type="button" class="btn-ghost btn-sm" onclick="logoutAdmin()">Odjavi se</button>
       `;
       renderAdminPanel();
       showView("adminPanel");
@@ -767,8 +781,8 @@
     function logoutAdmin() {
       activeAdminName = null;
       document.getElementById("navActions").innerHTML = `
-        <button class="btn-ghost btn-sm" onclick="showView('workerLogin')">Prijava radnika</button>
-        <button class="btn-red btn-sm" onclick="showView('adminLogin')">Admin</button>
+        <button type="button" class="btn-ghost btn-sm" onclick="showView('workerLogin')">Prijava radnika</button>
+        <button type="button" class="btn-red btn-sm" onclick="showView('adminLogin')">Admin</button>
       `;
       showView("splash");
     }
@@ -814,7 +828,6 @@
       document.getElementById("admTotalGo").textContent = `${totalGo} d`;
       document.getElementById("admTotalBol").textContent = `${totalBol} d`;
 
-      // Tabela admina
       const accBody = document.getElementById("admAccountsBody");
       accBody.innerHTML = state.admins.map(a => `
         <tr>
@@ -823,7 +836,7 @@
           <td>
             ${a.primary
               ? `<span class="muted">Zaštićeno</span>`
-              : `<button class="btn-ghost btn-sm" onclick="removeAdminAccount('${escapeHtml(a.name)}')">Ukloni</button>`
+              : `<button type="button" class="btn-ghost btn-sm" onclick="removeAdminAccount('${escapeHtml(a.name)}')">Ukloni</button>`
             }
           </td>
         </tr>
@@ -850,7 +863,7 @@
             <td>
               <div style="display:flex; gap:0.35rem; align-items:center;">
                 <input type="number" step="0.5" min="0.5" value="1" id="addGo_${w.id}" style="width:72px; padding:0.35rem 0.5rem;" />
-                <button class="btn-ok btn-sm" onclick="addVacationDays(${w.id})">+ Dodaj</button>
+                <button type="button" class="btn-ok btn-sm" onclick="addVacationDays(${w.id})">+ Dodaj</button>
               </div>
             </td>
             <td>${wBol} d</td>
@@ -869,7 +882,7 @@
         const wName = w ? w.name : `Radnik #${l.workerId}`;
 
         const bolControl = l.type === "BOL"
-          ? `<select onchange="updateBolPercent('${l.id}', this.value)" style="width:auto; padding:0.3rem 0.45rem;">
+          ? `<select onchange="updateBolPercent('${escapeHtml(l.id)}', this.value)" style="width:auto; padding:0.3rem 0.45rem;">
                ${[50, 60, 70, 75, 80, 90, 100].map(p =>
                  `<option value="${p}" ${(l.bolPercent ?? 80) == p ? "selected" : ""}>${p}%</option>`
                ).join("")}
@@ -887,7 +900,7 @@
             <td><strong>${Number(l.hours) || 0} h</strong></td>
             <td>${bolControl}</td>
             <td>
-              <button class="btn-ghost btn-sm" onclick="deleteLog('${l.id}')">Obriši</button>
+              <button type="button" class="btn-ghost btn-sm" onclick="deleteLog('${escapeHtml(l.id)}')">Obriši</button>
             </td>
           </tr>
         `;
@@ -919,6 +932,7 @@
       if (!addVal || addVal <= 0) return;
 
       const w = state.workers.find(x => x.id === workerId);
+      if (!w) return;
       w.vacationDays = round1((Number(w.vacationDays) || 0) + addVal);
       saveData(state);
       renderAdminPanel();
@@ -952,7 +966,7 @@
       }
 
       state.logs.unshift({
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+        id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 7),
         workerId,
         date,
         type,
@@ -992,43 +1006,30 @@
       const rows = [["Datum", "ID", "Radnik", "Vrsta", "Ulaz", "Izlaz", "Sati", "Bolovanje_%"]];
       state.logs.forEach(l => {
         const w = state.workers.find(x => x.id === l.workerId);
+        const wName = w ? w.name : `Radnik #${l.workerId}`;
         rows.push([
-          l.date,
+          l.date || "",
           l.workerId,
-          w ? w.name : "",
-          l.type,
-          l.checkIn || "",
-          l.checkOut || "",
-          l.hours || 0,
-          l.type === "BOL" ? (l.bolPercent ?? 80) : ""
+          wName,
+          l.type || "",
+          l.checkIn || "-",
+          l.checkOut || "-",
+          Number(l.hours) || 0,
+          l.bolPercent ?? ""
         ]);
       });
-      const csv = rows.map(r => r.map(v => `"${String(v).replaceAll('"', '""')}"`).join(";")).join("\n");
-      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+
+      const csvContent = rows
+        .map(r => r.map(cell => `"${String(cell).replaceAll('"', '""')}"`).join(","))
+        .join("\n");
+
+      const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `metalhn-evidencija-${todayDateISO()}.csv`;
+      a.download = `metalhn_evidencija_${todayDateISO()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-    }
-
-    function badgeHtml(type) {
-      if (type === "GO") return `<span class="badge b-go">Godišnji</span>`;
-      if (type === "BOL") return `<span class="badge b-bol">Bolovanje</span>`;
-      return `<span class="badge b-rad">Rad</span>`;
-    }
-
-    function round1(n) {
-      return Math.round(Number(n) * 10) / 10;
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
     }
   </script>
 </body>
