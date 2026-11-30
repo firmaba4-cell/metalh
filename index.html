@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MetalHN — Evidencija rada</title>
+  <title>MetalHN — Prijava i evidencija</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -86,8 +86,8 @@
     }
 
     .card-sm {
-      max-width: 440px;
-      margin: 2rem auto;
+      max-width: 480px;
+      margin: 1.5rem auto;
     }
 
     h1, h2, h3 {
@@ -96,7 +96,7 @@
 
     h1 {
       font-size: clamp(1.6rem, 3.5vw, 2.2rem);
-      margin-bottom: 0.4rem;
+      margin-bottom: 0.35rem;
     }
 
     h2 {
@@ -106,7 +106,7 @@
 
     .muted {
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
 
     .row {
@@ -122,6 +122,7 @@
       gap: 0.35rem;
       flex: 1;
       min-width: 140px;
+      margin-bottom: 0.9rem;
     }
 
     label {
@@ -134,10 +135,16 @@
       background-color: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 0.65rem 0.8rem;
+      padding: 0.68rem 0.8rem;
       border-radius: 8px;
       font-size: 0.95rem;
       width: 100%;
+    }
+
+    input[readonly] {
+      background-color: #13161c;
+      color: #e5e7eb;
+      font-weight: 600;
     }
 
     input:focus, select:focus {
@@ -148,8 +155,8 @@
     button {
       border: none;
       border-radius: 8px;
-      padding: 0.68rem 1.1rem;
-      font-size: 0.92rem;
+      padding: 0.72rem 1.15rem;
+      font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
       transition: opacity 0.15s ease, background-color 0.15s ease;
@@ -175,11 +182,6 @@
     .btn-ok {
       background-color: var(--ok);
       color: #08130c;
-    }
-
-    .btn-warn {
-      background-color: var(--warn);
-      color: #171003;
     }
 
     .btn-ghost {
@@ -288,107 +290,90 @@
     <div class="nav-container">
       <a href="#" class="brand" onclick="goHome()">Metal<span class="hn">HN</span></a>
       <div class="nav-actions" id="navActions">
-        <button class="btn-ghost btn-sm" onclick="showView('workerLogin')">Prijava radnika (ID)</button>
+        <button class="btn-ghost btn-sm" onclick="showView('workerLogin')">Prijava radnika</button>
         <button class="btn-red btn-sm" onclick="showView('adminLogin')">Admin</button>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- 1. PRIJAVA RADNIKA (SAMO ID) -->
+    <!-- 1. PRIJAVA RADNIKA (ID -> IME -> ULAZ -> IZLAZ -> RELOAD) -->
     <section id="view-workerLogin" class="card card-sm">
       <h1>Metal<span class="hn">HN</span></h1>
-      <p class="muted" style="margin-bottom: 1.2rem;">Unesi svoj ID radnika za prijavu (bez lozinke). Primjer: <strong>ID 1</strong> — Stjepan Tomašević.</p>
-      <form onsubmit="loginWorker(event)">
-        <div class="field" style="margin-bottom: 0.9rem;">
-          <label for="workerIdInput">ID radnika</label>
-          <input type="number" id="workerIdInput" min="1" placeholder="npr. 1" required />
+      <p class="muted" style="margin-bottom: 1.2rem;">Unesi ID radnika (npr. <strong>1</strong> — Stjepan Tomašević), provjeri podatke i potvrdi prijavu.</p>
+
+      <form onsubmit="submitWorkerEntry(event)">
+        <div class="field">
+          <label for="workerIdField">ID radnika</label>
+          <input
+            type="number"
+            id="workerIdField"
+            min="1"
+            placeholder="Unesi ID (npr. 1)"
+            oninput="syncWorkerName()"
+            required
+          />
         </div>
-        <button type="submit" class="btn-red" style="width: 100%;">Log in</button>
+
+        <div class="field">
+          <label for="workerNameField">Ime i prezime radnika</label>
+          <input
+            type="text"
+            id="workerNameField"
+            placeholder="Ime će se prikazati čim uneseš ID"
+            readonly
+          />
+        </div>
+
+        <div class="field">
+          <label for="entryInField">Datum i tačno vrijeme ulaza</label>
+          <input type="datetime-local" id="entryInField" required />
+        </div>
+
+        <div class="field">
+          <label for="entryOutField">Datum i vrijeme izlaza (opcionalno)</label>
+          <input type="datetime-local" id="entryOutField" />
+        </div>
+
+        <button type="submit" class="btn-red" style="width: 100%;">Prijavi</button>
       </form>
-      <div id="workerLoginMsg" class="msg hidden"></div>
+
+      <div id="workerStatusNote" class="msg hidden"></div>
     </section>
 
-    <!-- 2. PRIJAVA ADMINA -->
+    <!-- 2. ADMIN PRIJAVA (NERMIN / 989) -->
     <section id="view-adminLogin" class="card card-sm hidden">
       <h2>Admin <span class="hn">prijava</span></h2>
-      <p class="muted" style="margin-bottom: 1rem;">Unesi admin šifru za upravljanje satima, godišnjim i bolovanjem.</p>
+      <p class="muted" style="margin-bottom: 1rem;">Unesi ime admina i šifru za upravljanje satima, godišnjim i bolovanjem.</p>
+
       <form onsubmit="loginAdmin(event)">
-        <div class="field" style="margin-bottom: 0.9rem;">
-          <label for="adminPassInput">Admin šifra</label>
+        <div class="field">
+          <label for="adminNameInput">Ime admina</label>
+          <input type="text" id="adminNameInput" placeholder="npr. Nermin" required />
+        </div>
+
+        <div class="field">
+          <label for="adminPassInput">Šifra</label>
           <input type="password" id="adminPassInput" placeholder="Unesi šifru" required />
         </div>
+
         <button type="submit" class="btn-red" style="width: 100%;">Prijavi se kao Admin</button>
       </form>
+
       <div id="adminLoginMsg" class="msg hidden"></div>
     </section>
 
-    <!-- 3. EKRAN RADNIKA -->
-    <section id="view-workerPanel" class="hidden">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
-          <div>
-            <h1 id="wGreeting">Radnik</h1>
-            <p class="muted" id="wSubtitle"></p>
-          </div>
-          <button class="btn-ghost btn-sm" onclick="logout()">Odjavi se</button>
-        </div>
-
-        <div class="stats">
-          <div class="stat-box">
-            <div class="stat-label">Ukupno odrađenih sati</div>
-            <div class="stat-val" id="wTotalHours">0 h</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Dani godišnjeg odmora</div>
-            <div class="stat-val" id="wGoDays">0 d</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Dani bolovanja</div>
-            <div class="stat-val" id="wBolDays">0 d</div>
-          </div>
-        </div>
-
-        <div class="row">
-          <button class="btn-ok" onclick="workerPunch('IN')">Prijavi dolazak</button>
-          <button class="btn-red" onclick="workerPunch('OUT')">Prijavi odlazak</button>
-          <button class="btn-ghost" onclick="workerMarkSpecial('GO')">Godišnji odmor (danas)</button>
-          <button class="btn-warn" onclick="workerMarkSpecial('BOL')">Bolovanje (danas)</button>
-        </div>
-        <div id="wActionMsg" class="msg hidden"></div>
-      </div>
-
-      <div class="card">
-        <h2>Moje prijave i sati</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Datum</th>
-                <th>Status</th>
-                <th>Dolazak</th>
-                <th>Odlazak</th>
-                <th>Sati</th>
-                <th>Bolovanje %</th>
-              </tr>
-            </thead>
-            <tbody id="wLogsBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. ADMIN PANEL -->
+    <!-- 3. ADMIN PANEL -->
     <section id="view-adminPanel" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
           <div>
-            <h1>Admin panel — Metal<span class="hn">HN</span></h1>
-            <p class="muted">Pregled svih sati, godišnjih odmora i procenta isplate bolovanja.</p>
+            <h1>Admin panel — <span id="adminActiveName">Nermin</span></h1>
+            <p class="muted">Upravljanje satima radnika, godišnjim odmorima i procentom isplate bolovanja.</p>
           </div>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
             <button class="btn-ghost btn-sm" onclick="exportCSV()">Izvezi CSV</button>
-            <button class="btn-ghost btn-sm" onclick="logout()">Odjavi se</button>
+            <button class="btn-ghost btn-sm" onclick="logoutAdmin()">Odjavi se</button>
           </div>
         </div>
 
@@ -412,15 +397,15 @@
         </div>
       </div>
 
-      <!-- UPRAVLJANJE RADNICIMA: GODIŠNJI ODmor I DODAVANJE RADNIKA -->
+      <!-- RADNICI: GODIŠNJI ODMOR I DODAVANJE RADNIKA -->
       <div class="card">
         <h2>Radnici — Godišnji odmor i dodavanje radnika</h2>
         <form class="row" style="margin-bottom: 1.2rem;" onsubmit="addWorker(event)">
-          <div class="field">
+          <div class="field" style="margin-bottom:0;">
             <label for="newWorkerId">ID radnika</label>
             <input type="number" id="newWorkerId" min="1" placeholder="npr. 2" required />
           </div>
-          <div class="field" style="flex: 2;">
+          <div class="field" style="flex: 2; margin-bottom:0;">
             <label for="newWorkerName">Ime i prezime</label>
             <input type="text" id="newWorkerName" placeholder="npr. Marko Marković" required />
           </div>
@@ -444,19 +429,19 @@
         </div>
       </div>
 
-      <!-- UNOS / UREĐIVANJE SATA I BOLOVANJA -->
+      <!-- UNOS SATA / GODIŠNJEG / BOLOVANJA -->
       <div class="card">
-        <h2>Dodaj ili uredi zapis (Sati / Godišnji / Bolovanje)</h2>
+        <h2>Dodaj zapis (Sati / Godišnji odmor / Bolovanje)</h2>
         <form class="row" onsubmit="adminSaveLog(event)">
-          <div class="field">
+          <div class="field" style="margin-bottom:0;">
             <label for="admLogWorker">Radnik</label>
             <select id="admLogWorker" required></select>
           </div>
-          <div class="field">
+          <div class="field" style="margin-bottom:0;">
             <label for="admLogDate">Datum</label>
             <input type="date" id="admLogDate" required />
           </div>
-          <div class="field">
+          <div class="field" style="margin-bottom:0;">
             <label for="admLogType">Vrsta</label>
             <select id="admLogType" onchange="toggleBolInput()">
               <option value="RAD">Radni sati</option>
@@ -464,11 +449,11 @@
               <option value="BOL">Bolovanje</option>
             </select>
           </div>
-          <div class="field">
+          <div class="field" style="margin-bottom:0;">
             <label for="admLogHours">Sati</label>
             <input type="number" step="0.5" min="0" id="admLogHours" value="8" />
           </div>
-          <div class="field" id="admBolField" style="display:none;">
+          <div class="field" id="admBolField" style="display:none; margin-bottom:0;">
             <label for="admBolPercent">Procenat isplate bolovanja (%)</label>
             <select id="admBolPercent" onchange="toggleCustomBol()">
               <option value="70">70%</option>
@@ -494,8 +479,8 @@
                 <th>ID</th>
                 <th>Radnik</th>
                 <th>Vrsta</th>
-                <th>Dolazak</th>
-                <th>Odlazak</th>
+                <th>Ulaz</th>
+                <th>Izlaz</th>
                 <th>Sati</th>
                 <th>Bolovanje %</th>
                 <th>Akcija</th>
@@ -513,8 +498,10 @@
   </footer>
 
   <script>
-    const ADMIN_PASS = "admin123"; // Po želji promijeni admin šifru ovdje
-    const STORAGE_KEY = "metalhn_data_v1";
+    const ADMIN_USER = "nermin";
+    const ADMIN_PASS = "989";
+    const STORAGE_KEY = "metalhn_data_v2";
+    const FLASH_KEY = "metalhn_flash_msg";
 
     const defaultData = {
       workers: [
@@ -545,229 +532,145 @@
     }
 
     let state = loadData();
-    let currentRole = null; // 'worker' | 'admin'
-    let currentWorkerId = null;
+    let isAdminLoggedIn = false;
 
     document.getElementById("year").textContent = new Date().getFullYear();
-    document.getElementById("admLogDate").value = todayISO();
+    document.getElementById("admLogDate").value = todayDateISO();
+    setDefaultEntryTimes();
+    showFlashIfAny();
 
-    function todayISO() {
+    function todayDateISO() {
       const d = new Date();
       const off = d.getTimezoneOffset();
       return new Date(d.getTime() - off * 60000).toISOString().slice(0, 10);
     }
 
-    function nowTime() {
-      return new Date().toTimeString().slice(0, 5);
+    function nowLocalDatetimeValue() {
+      const d = new Date();
+      const off = d.getTimezoneOffset();
+      return new Date(d.getTime() - off * 60000).toISOString().slice(0, 16);
+    }
+
+    function setDefaultEntryTimes() {
+      document.getElementById("entryInField").value = nowLocalDatetimeValue();
+      document.getElementById("entryOutField").value = "";
+    }
+
+    function showFlashIfAny() {
+      const flash = sessionStorage.getItem(FLASH_KEY);
+      if (flash) {
+        sessionStorage.removeItem(FLASH_KEY);
+        const box = document.getElementById("workerStatusNote");
+        box.textContent = flash;
+        box.classList.remove("hidden");
+      }
+    }
+
+    function syncWorkerName() {
+      const idVal = Number(document.getElementById("workerIdField").value);
+      const nameField = document.getElementById("workerNameField");
+      if (!idVal) {
+        nameField.value = "";
+        return;
+      }
+      const w = state.workers.find(x => x.id === idVal);
+      nameField.value = w ? w.name : "Nepoznat ID radnika";
+    }
+
+    function calcHoursFromDatetimes(inStr, outStr) {
+      if (!inStr || !outStr) return 0;
+      const t1 = new Date(inStr).getTime();
+      const t2 = new Date(outStr).getTime();
+      if (Number.isNaN(t1) || Number.isNaN(t2) || t2 <= t1) return 0;
+      return Math.round(((t2 - t1) / 3600000) * 100) / 100;
+    }
+
+    function formatDtDisplay(dtStr) {
+      if (!dtStr) return "-";
+      return dtStr.replace("T", " ");
+    }
+
+    function submitWorkerEntry(e) {
+      e.preventDefault();
+      const idVal = Number(document.getElementById("workerIdField").value);
+      const inVal = document.getElementById("entryInField").value;
+      const outVal = document.getElementById("entryOutField").value;
+      const noteBox = document.getElementById("workerStatusNote");
+
+      const worker = state.workers.find(x => x.id === idVal);
+      if (!worker) {
+        noteBox.textContent = `Radnik sa ID ${idVal} ne postoji.`;
+        noteBox.classList.remove("hidden");
+        return;
+      }
+
+      const datePart = inVal ? inVal.slice(0, 10) : todayDateISO();
+      const hours = calcHoursFromDatetimes(inVal, outVal);
+
+      state.logs.unshift({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+        workerId: worker.id,
+        date: datePart,
+        type: "RAD",
+        checkIn: formatDtDisplay(inVal),
+        checkOut: formatDtDisplay(outVal),
+        hours,
+        bolPercent: null
+      });
+
+      saveData(state);
+      sessionStorage.setItem(
+        FLASH_KEY,
+        `Zabilježena prijava za ${worker.name} (ID ${worker.id}) — ulaz: ${formatDtDisplay(inVal)}${outVal ? ", izlaz: " + formatDtDisplay(outVal) : ""}.`
+      );
+
+      // Ponovno učitavanje stranice za prijavljivanje
+      window.location.reload();
     }
 
     function goHome() {
-      if (currentRole === "admin") showView("adminPanel");
-      else if (currentRole === "worker") showView("workerPanel");
+      if (isAdminLoggedIn) showView("adminPanel");
       else showView("workerLogin");
     }
 
     function showView(viewId) {
-      ["view-workerLogin", "view-adminLogin", "view-workerPanel", "view-adminPanel"].forEach(id => {
+      if (viewId === "workerLogin") setDefaultEntryTimes();
+      ["view-workerLogin", "view-adminLogin", "view-adminPanel"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== viewId);
       });
     }
 
-    function updateHeaderNav() {
-      const nav = document.getElementById("navActions");
-      if (currentRole === "worker") {
-        const w = state.workers.find(x => x.id === currentWorkerId);
-        nav.innerHTML = `
-          <span class="muted">ID ${w.id} • <strong>${escapeHtml(w.name)}</strong></span>
-          <button class="btn-ghost btn-sm" onclick="logout()">Odjava</button>
-        `;
-      } else if (currentRole === "admin") {
-        nav.innerHTML = `
-          <span class="muted">Prijavljen: <strong>Admin</strong></span>
-          <button class="btn-ghost btn-sm" onclick="logout()">Odjava</button>
-        `;
-      } else {
-        nav.innerHTML = `
-          <button class="btn-ghost btn-sm" onclick="showView('workerLogin')">Prijava radnika (ID)</button>
-          <button class="btn-red btn-sm" onclick="showView('adminLogin')">Admin</button>
-        `;
-      }
-    }
-
-    function logout() {
-      currentRole = null;
-      currentWorkerId = null;
-      updateHeaderNav();
-      showView("workerLogin");
-    }
-
-    function loginWorker(e) {
-      e.preventDefault();
-      const id = Number(document.getElementById("workerIdInput").value);
-      const msg = document.getElementById("workerLoginMsg");
-      const worker = state.workers.find(w => w.id === id);
-
-      if (!worker) {
-        msg.textContent = `Radnik sa ID ${id} nije pronađen.`;
-        msg.classList.remove("hidden");
-        return;
-      }
-
-      msg.classList.add("hidden");
-      currentRole = "worker";
-      currentWorkerId = worker.id;
-      updateHeaderNav();
-      renderWorkerPanel();
-      showView("workerPanel");
-    }
-
     function loginAdmin(e) {
       e.preventDefault();
-      const pass = document.getElementById("adminPassInput").value;
+      const nameInput = document.getElementById("adminNameInput").value.trim().toLowerCase();
+      const passInput = document.getElementById("adminPassInput").value.trim();
       const msg = document.getElementById("adminLoginMsg");
 
-      if (pass !== ADMIN_PASS) {
-        msg.textContent = "Pogrešna admin šifra.";
+      if (nameInput !== ADMIN_USER || passInput !== ADMIN_PASS) {
+        msg.textContent = "Pogrešno ime admina ili šifra.";
         msg.classList.remove("hidden");
         return;
       }
 
-      document.getElementById("adminPassInput").value = "";
       msg.classList.add("hidden");
-      currentRole = "admin";
-      currentWorkerId = null;
-      updateHeaderNav();
+      document.getElementById("adminPassInput").value = "";
+      isAdminLoggedIn = true;
+      document.getElementById("adminActiveName").textContent = "Nermin";
+      document.getElementById("navActions").innerHTML = `
+        <span class="muted">Admin: <strong>Nermin</strong></span>
+        <button class="btn-ghost btn-sm" onclick="logoutAdmin()">Odjavi se</button>
+      `;
       renderAdminPanel();
       showView("adminPanel");
     }
 
-    function calcHoursBetween(startHHMM, endHHMM) {
-      if (!startHHMM || !endHHMM) return 0;
-      const [sh, sm] = startHHMM.split(":").map(Number);
-      const [eh, em] = endHHMM.split(":").map(Number);
-      const diff = (eh * 60 + em) - (sh * 60 + sm);
-      return diff > 0 ? Math.round((diff / 60) * 100) / 100 : 0;
-    }
-
-    function showTempMsg(elId, text) {
-      const el = document.getElementById(elId);
-      el.textContent = text;
-      el.classList.remove("hidden");
-    }
-
-    function workerPunch(type) {
-      const date = todayISO();
-      const time = nowTime();
-      let log = state.logs.find(l => l.workerId === currentWorkerId && l.date === date && l.type === "RAD");
-
-      if (type === "IN") {
-        if (!log) {
-          log = {
-            id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-            workerId: currentWorkerId,
-            date,
-            type: "RAD",
-            checkIn: time,
-            checkOut: "",
-            hours: 0,
-            bolPercent: null
-          };
-          state.logs.unshift(log);
-        } else {
-          log.checkIn = time;
-          if (log.checkOut) log.hours = calcHoursBetween(log.checkIn, log.checkOut);
-        }
-        saveData(state);
-        showTempMsg("wActionMsg", `Zabilježen dolazak u ${time} (${date}).`);
-      } else {
-        if (!log) {
-          log = {
-            id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-            workerId: currentWorkerId,
-            date,
-            type: "RAD",
-            checkIn: "",
-            checkOut: time,
-            hours: 0,
-            bolPercent: null
-          };
-          state.logs.unshift(log);
-        } else {
-          log.checkOut = time;
-          if (log.checkIn) log.hours = calcHoursBetween(log.checkIn, log.checkOut);
-        }
-        saveData(state);
-        showTempMsg("wActionMsg", `Zabilježen odlazak u ${time} (${date}). Ukupno sati: ${log.hours} h.`);
-      }
-
-      renderWorkerPanel();
-    }
-
-    function workerMarkSpecial(type) {
-      const date = todayISO();
-      const exists = state.logs.find(l => l.workerId === currentWorkerId && l.date === date && l.type === type);
-      if (exists) {
-        showTempMsg("wActionMsg", `Za ${date} već imaš zabilježen ovaj status.`);
-        return;
-      }
-
-      state.logs.unshift({
-        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-        workerId: currentWorkerId,
-        date,
-        type,
-        checkIn: "",
-        checkOut: "",
-        hours: 0,
-        bolPercent: type === "BOL" ? 80 : null
-      });
-
-      if (type === "GO") {
-        const w = state.workers.find(x => x.id === currentWorkerId);
-        w.vacationDays = (Number(w.vacationDays) || 0) + 1;
-      }
-
-      saveData(state);
-      showTempMsg(
-        "wActionMsg",
-        type === "GO"
-          ? `Zabilježen godišnji odmor za ${date}.`
-          : `Zabilježeno bolovanje za ${date} (po defaultu 80% — admin može mijenjati procenat).`
-      );
-      renderWorkerPanel();
-    }
-
-    function renderWorkerPanel() {
-      const w = state.workers.find(x => x.id === currentWorkerId);
-      const myLogs = state.logs.filter(l => l.workerId === currentWorkerId);
-
-      document.getElementById("wGreeting").textContent = `${w.name}`;
-      document.getElementById("wSubtitle").textContent = `ID radnika: ${w.id}`;
-
-      const totalHours = myLogs.reduce((sum, l) => sum + (Number(l.hours) || 0), 0);
-      const bolDays = myLogs.filter(l => l.type === "BOL").length;
-      const goDays = Math.max(Number(w.vacationDays) || 0, myLogs.filter(l => l.type === "GO").length);
-
-      document.getElementById("wTotalHours").textContent = `${round1(totalHours)} h`;
-      document.getElementById("wGoDays").textContent = `${goDays} d`;
-      document.getElementById("wBolDays").textContent = `${bolDays} d`;
-
-      const tbody = document.getElementById("wLogsBody");
-      if (!myLogs.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="muted">Još nema zabilježenih prijava.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = myLogs.map(l => `
-        <tr>
-          <td>${escapeHtml(l.date)}</td>
-          <td>${badgeHtml(l.type)}</td>
-          <td>${l.checkIn || "-"}</td>
-          <td>${l.checkOut || "-"}</td>
-          <td><strong>${l.type === "RAD" ? (Number(l.hours) || 0) + " h" : "-"}</strong></td>
-          <td>${l.type === "BOL" ? (l.bolPercent ?? 80) + "%" : "-"}</td>
-        </tr>
-      `).join("");
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      document.getElementById("navActions").innerHTML = `
+        <button class="btn-ghost btn-sm" onclick="showView('workerLogin')">Prijava radnika</button>
+        <button class="btn-red btn-sm" onclick="showView('adminLogin')">Admin</button>
+      `;
+      showView("workerLogin");
     }
 
     function renderAdminPanel() {
@@ -780,13 +683,11 @@
       document.getElementById("admTotalGo").textContent = `${totalGo} d`;
       document.getElementById("admTotalBol").textContent = `${totalBol} d`;
 
-      // Popuni select za radnike u formi
       const sel = document.getElementById("admLogWorker");
       sel.innerHTML = state.workers
         .map(w => `<option value="${w.id}">ID ${w.id} — ${escapeHtml(w.name)}</option>`)
         .join("");
 
-      // Tabela radnika (godišnji odmor + sati + bolovanje)
       const wBody = document.getElementById("admWorkersBody");
       wBody.innerHTML = state.workers.map(w => {
         const wLogs = state.logs.filter(l => l.workerId === w.id);
@@ -811,7 +712,6 @@
         `;
       }).join("");
 
-      // Tabela svih zapisa
       const lBody = document.getElementById("admLogsBody");
       if (!state.logs.length) {
         lBody.innerHTML = `<tr><td colspan="9" class="muted">Nema zabilježenih podataka.</td></tr>`;
@@ -836,8 +736,8 @@
             <td>#${l.workerId}</td>
             <td>${escapeHtml(wName)}</td>
             <td>${badgeHtml(l.type)}</td>
-            <td>${l.checkIn || "-"}</td>
-            <td>${l.checkOut || "-"}</td>
+            <td>${escapeHtml(l.checkIn || "-")}</td>
+            <td>${escapeHtml(l.checkOut || "-")}</td>
             <td><strong>${Number(l.hours) || 0} h</strong></td>
             <td>${bolControl}</td>
             <td>
@@ -910,8 +810,8 @@
         workerId,
         date,
         type,
-        checkIn: "",
-        checkOut: "",
+        checkIn: "-",
+        checkOut: "-",
         hours: type === "RAD" ? hours : 0,
         bolPercent
       });
@@ -922,7 +822,9 @@
       }
 
       saveData(state);
-      showTempMsg("admSaveMsg", "Zapis uspješno sačuvan.");
+      const msg = document.getElementById("admSaveMsg");
+      msg.textContent = "Zapis uspješno sačuvan.";
+      msg.classList.remove("hidden");
       renderAdminPanel();
     }
 
@@ -941,7 +843,7 @@
     }
 
     function exportCSV() {
-      const rows = [["Datum", "ID", "Radnik", "Vrsta", "Dolazak", "Odlazak", "Sati", "Bolovanje_%"]];
+      const rows = [["Datum", "ID", "Radnik", "Vrsta", "Ulaz", "Izlaz", "Sati", "Bolovanje_%"]];
       state.logs.forEach(l => {
         const w = state.workers.find(x => x.id === l.workerId);
         rows.push([
@@ -960,7 +862,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `metalhn-evidencija-${todayISO()}.csv`;
+      a.download = `metalhn-evidencija-${todayDateISO()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
